@@ -1,0 +1,2529 @@
+<!-- KC Banabana - Sales & Stock Entry; authenticated workspace -->
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="KC Banabana POS" name="description"/><title>KC Banabana - Point of Sale</title><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-on-surface":"#eaf1ff","surface-bright":"#f8f9ff","secondary-fixed":"#6ffbbe","outline-variant":"#d8c3ad","on-surface":"#0b1c30","tertiary":"#565e74","on-primary":"#ffffff","surface-variant":"#d3e4fe","surface-dim":"#cbdbf5","on-error-container":"#93000a","primary-fixed":"#ffddb8","background":"#f8f9ff","primary-fixed-dim":"#ffb95f","on-tertiary":"#ffffff","on-background":"#0b1c30","primary-container":"#f59e0b","on-primary-fixed-variant":"#653e00","inverse-surface":"#213145","secondary-container":"#6cf8bb","error":"#ba1a1a","on-surface-variant":"#534434","on-primary-fixed":"#2a1700","tertiary-fixed":"#dae2fd","on-secondary-fixed":"#002113","surface-container":"#e5eeff","on-tertiary-fixed":"#131b2e","surface-tint":"#855300","surface-container-low":"#eff4ff","on-error":"#ffffff","error-container":"#ffdad6","tertiary-container":"#a9b0c9","on-primary-container":"#613b00","surface":"#f8f9ff","surface-container-high":"#dce9ff","primary":"#855300","tertiary-fixed-dim":"#bec6e0","on-secondary-fixed-variant":"#005236","secondary":"#006c49","surface-container-lowest":"#ffffff","on-tertiary-container":"#3b4358","surface-container-highest":"#d3e4fe","inverse-primary":"#ffb95f","outline":"#867461","on-secondary":"#ffffff","on-secondary-container":"#00714d","secondary-fixed-dim":"#4edea3","on-tertiary-fixed-variant":"#3f465c"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","space-lg":"1.5rem","gutter-desktop":"1.5rem","space-xl":"2rem","gutter":"1rem","margin-desktop":"2rem","space-xs":"0.25rem","margin":"1rem","space-sm":"0.5rem"},"fontFamily":{"headline-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"numeric-total":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"numeric-keypad":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"]},"fontSize":{"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg-mobile":["22px",{"lineHeight":"28px","fontWeight":"700"}],"display-lg-mobile":["28px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"800"}],"headline-sm":["16px",{"lineHeight":"24px","fontWeight":"700"}],"numeric-total":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"800"}],"display-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"800"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"500"}],"label-md":["13px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"numeric-keypad":["24px",{"lineHeight":"32px","fontWeight":"700"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"700"}],"label-lg":["15px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}]}}}};</script>
+<style>
+  :root { color-scheme: light; }
+  body { min-width: 320px; }
+  button, a, input { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  #toast-stack {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pos-toast {
+    min-width: 280px;
+    max-width: 390px;
+    border-radius: 12px;
+    background: #213145;
+    color: #fff;
+    box-shadow: 0 14px 36px rgba(33,49,69,.22);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toast-in .22s ease-out;
+  }
+  .pos-toast.success .toast-icon { color: #4edea3; }
+  .pos-toast.error .toast-icon { color: #ffb4ab; }
+  .header-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 80;
+    width: min(340px, calc(100vw - 24px));
+    padding: 16px;
+    border: 1px solid #dce9ff;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(11,28,48,.16);
+    color: #0b1c30;
+  }
+  .header-popover button { cursor: pointer; }
+  .pagination-control:disabled { opacity: .45; cursor: not-allowed; }
+  dialog::backdrop { background: rgba(11,28,48,.42); backdrop-filter: blur(2px); }
+  dialog[open] { animation: toast-in .18s ease-out; }
+  #product-search-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 80;
+    width: min(420px, calc(100vw - 24px));
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    border: 1px solid #dce9ff;
+    border-radius: 12px;
+    background: #fff;
+    padding: 4px;
+    box-shadow: 0 16px 40px rgba(11,28,48,.16);
+  }
+  #product-search-results[hidden] { display: none; }
+  #inventory-view { scroll-margin-top: 96px; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (max-width: 1023px) {
+    aside.fixed { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: 100%; height: 68px; }
+    aside.fixed > div:first-child { height: 68px; flex-direction: row; align-items: center; }
+    aside.fixed > div:first-child > div:first-child,
+    aside.fixed > div:first-child > div:nth-child(2),
+    aside.fixed > div:nth-child(2) { display: none; }
+    aside.fixed nav { flex: 1; flex-direction: row; justify-content: space-around; padding: 6px 8px; }
+    aside.fixed nav a { min-width: 0; flex: 1; justify-content: center; padding: 10px 4px; font-size: 11px; line-height: 1.15; text-align: center; white-space: normal; }
+    body > div.pl-72 { padding-left: 0; }
+    body > div.pl-72 > header.fixed { left: 0; height: 68px; padding: 0 12px; }
+    body > div.pl-72 > header.fixed > div:first-child { width: 55%; }
+    body > div.pl-72 > header.fixed > div:last-child > div:first-child { display: none; }
+    body > div.pl-72 > main { padding: 68px 12px 84px; }
+  }
+  @media (max-width: 640px) {
+    body > div.pl-72 > header.fixed > div:first-child { width: 50%; }
+    body > div.pl-72 > header.fixed > div:last-child { gap: 4px; }
+    body > div.pl-72 > header.fixed input { height: 44px; }
+    body > div.pl-72 > header.fixed kbd { display: none; }
+    body > div.pl-72 > header.fixed > div:last-child > div:nth-child(2) > div,
+    body > div.pl-72 > header.fixed > div:last-child > div:last-child > div { display: none; }
+    body > div.pl-72 > header.fixed > div:last-child > div:nth-child(2) { padding: 4px; }
+    #toast-stack { right: 12px; left: 12px; bottom: 80px; }
+    .pos-toast { min-width: 0; max-width: none; }
+    #product-search-results { position: fixed; top: 68px; right: 12px; left: 12px; width: auto; max-height: calc(100vh - 152px); }
+    #pos-view { padding-bottom: 64px; }
+    #pos-header { gap: 8px; margin-bottom: 12px; }
+    #pos-header > div:first-child > p { display: none; }
+    #pos-header h1 { font-size: 20px; line-height: 1.2; }
+    #pos-layout { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    #pos-layout > * { width: 100%; min-width: 0; }
+    #product-grid { width: 100%; min-width: 0; gap: 8px; }
+    #product-grid > * { min-width: 0; padding: 8px; }
+    #product-grid > * > :first-child { height: 72px !important; margin-bottom: 8px; }
+    #product-grid h3 { font-size: 13px; line-height: 1.2; }
+    #product-grid button:not([data-sku]) { min-height: 40px; }
+    #mobile-pos-action-bar { position: fixed; right: 0; bottom: 68px; left: 0; z-index: 45; display: block; border-top: 1px solid #dce9ff; background: #fff; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgba(11,28,48,.08); }
+    #mobile-pos-action-bar[hidden],
+    #mobile-pos-action-bar [hidden] { display: none !important; }
+    #mobile-order-actions { display: flex; }
+    #pos-view[data-workflow-mode="restock"] #mobile-pos-action-bar { display: none !important; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="catalog"] #cart-panel { display: none !important; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #inventory-section { display: none !important; }
+    #pos-view[data-workflow-mode="restock"] #cart-panel { display: none !important; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #pos-header { margin-bottom: 8px; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #pos-header > div:first-child { display: none; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #pos-header > div:last-child { width: 100%; justify-content: flex-start; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #cart-panel { position: fixed; top: 120px; right: 12px; bottom: 144px; left: 12px; z-index: 35; display: flex; width: auto; overflow-y: auto; border-radius: 16px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #cart-item-list { max-height: none; overflow: visible; }
+    #pos-view[data-workflow-mode="pos"][data-mobile-pos-mode="order"] #tender-checkout-btn { display: none; }
+    #inventory-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #inventory-summary article:last-child { grid-column: 1 / -1; }
+    #inventory-summary article { padding: 12px; }
+    #inventory-summary p[id] { font-size: clamp(18px, 6.5vw, 22px); line-height: 1.2; }
+    #add-inventory-item { width: 100%; }
+    #inventory-view section[aria-label="Inventory products"] { overflow: visible; }
+    #inventory-view section[aria-label="Inventory products"] > div.overflow-x-auto { overflow: visible; }
+    #inventory-view table { display: block; width: 100%; min-width: 0 !important; table-layout: fixed; }
+    #inventory-view table thead { display: none; }
+    #inventory-view table tbody { display: grid; gap: 12px; padding: 12px; }
+    #inventory-view table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px; border: 1px solid #dce9ff; border-radius: 12px; background: #fff; }
+    #inventory-view table tbody td { display: block; min-width: 0; padding: 2px 0; border: 0; text-align: left !important; }
+    #inventory-view table tbody td::before { display: block; margin-bottom: 3px; color: #534434; content: attr(data-label); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    #inventory-view table tbody td:first-child { grid-column: 1 / -1; padding-bottom: 8px; border-bottom: 1px solid #eff4ff; }
+    #inventory-view table tbody td:first-child::before,
+    #inventory-view table tbody td[colspan]::before { display: none; }
+    #inventory-view table tbody td:first-child span:first-child { font-size: 14px; line-height: 1.25; white-space: normal; }
+    #inventory-view table tbody td:last-child { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid #eff4ff; }
+    #inventory-view table tbody td:last-child > div { justify-content: flex-start; gap: 8px; }
+    #inventory-view table tbody td:last-child button { min-width: 44px; min-height: 44px; }
+    #inventory-view table tbody td[colspan] { grid-column: 1 / -1; padding: 24px 8px; text-align: center !important; }
+    #inventory-view footer > div { display: grid; width: 100%; grid-template-columns: 1fr auto 1fr; gap: 8px; }
+    #inventory-view footer > div button { padding-right: 8px; padding-left: 8px; white-space: nowrap; }
+    #inventory-view footer > div #inventory-next { justify-self: end; }
+    #inventory-view footer > div #inventory-export { grid-column: 1 / -1; justify-self: end; margin-left: 0; }
+    #inventory-view footer > div #inventory-page-number { min-width: 0; font-size: 11px; }
+  }
+</style>
+<style>html:not([data-auth-ready]) body{visibility:hidden}.auth-lock-screen{display:grid;min-height:100vh;place-content:center;gap:12px;padding:24px;text-align:center;font-family:system-ui,sans-serif}.auth-lock-screen h1,.auth-lock-screen p{margin:0}.auth-lock-screen a{color:#855300;font-weight:700}</style>
+ </head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-lowest flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50"><div class="flex flex-col"><div class="h-20 px-space-lg flex items-center gap-space-sm bg-surface-container-low/50"><img alt="KC Banabana Store Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrABmAq0ES_Q8oFjY5bdO8yShWYBRXozfKK010GbY4dUctvjEwvmSz5sD-CBw-TpzatcplLBhgtnTUIx2dvuQY-xv1l-GtV7BA5oNcs9TEIEuOVxn8I13RqiG8zzq3N8J_00wEm3-MAtI87qTTnbC64k1pvnYCwk5ZQhp2b37oMuun7oYeEd8oR2iLE7jaZUjQ6oRe_ZUrQPz7jhmvxiLVStCumzXQ9GSKc2f2GvPKk0"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight">KC Banabana</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-bold">Convenience &amp; Mart OS</span></div></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">Main Counter &amp; ERP</div></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-primary-container text-on-primary-container font-headline-sm shadow-sm"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-colors" data-path="dashboard-overview" href="#">Dashboard Overview</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-colors" data-path="inventory-foods-drinks" href="#inventory-section">Inventory (Foods &amp; Drinks)</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-colors" data-path="sales-stock-entry" href="#">Sales &amp; Stock Entry</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container hover:text-on-surface transition-colors" data-path="balance-sheet" href="#">Balance Sheet</a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-surface-container-low/60 m-space-md rounded-xl"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="h-2.5 w-2.5 rounded-full bg-secondary animate-pulse"></span><span class="font-label-md text-label-md text-secondary font-bold">Counter 01 Online</span></div><span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">POS v2.4</span></div><div class="flex flex-col gap-space-xs text-on-surface-variant font-body-sm text-body-sm"><div class="flex items-center justify-between"><span>Shift</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Morning 06:00 - 14:00</span></div><div class="flex items-center justify-between"><span>Cashier</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">Sarah J.</span></div></div><button class="mt-space-xs w-full py-space-xs px-space-sm rounded-lg bg-surface-container-highest hover:bg-surface-variant text-on-surface flex items-center justify-center gap-space-xs font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">keyboard</span><span>Shortcuts Guide (F1-F12)</span></button></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-20 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md w-1/3"><div class="relative w-full max-w-md"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input id="product-search" class="w-full h-11 pl-11 pr-16 bg-surface-container-lowest rounded-lg border-0 ring-1 ring-surface-container-highest focus:ring-2 focus:ring-primary-container text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/70 outline-none" placeholder="Search products by name or SKU..." type="search" aria-label="Search products"/><kbd class="absolute right-space-sm top-1/2 -translate-y-1/2 px-space-xs py-0.5 bg-surface-container text-on-surface-variant font-label-sm text-label-sm rounded">Ctrl + K</kbd></div></div><div class="flex items-center gap-space-lg"><div class="hidden xl:flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md bg-surface-container-low px-space-md py-space-xs rounded-lg"><span class="material-symbols-outlined text-[18px] text-primary">schedule</span><span>Manila, PH • Tuesday, Oct 24 • 10:42 AM</span></div><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-lg"><div class="flex flex-col text-right"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Cash Drawer</span><span class="font-label-md text-label-md text-on-surface font-bold">₱14,850.00</span></div><button class="ml-space-xs p-space-xs rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" title="Open Cash Drawer" type="button"><span class="material-symbols-outlined text-[18px]">point_of_sale</span></button></div><button class="relative p-space-sm rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" title="Notifications" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-error"></span></button><div class="flex items-center gap-space-sm pl-space-sm"><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQFZ7zeM7mgsDEtkPeUUmm0fMTksadgkvmm8Tz3B25jWvaQTXgU-sGvpb6OA5hcFzOOOiVA3k3lWQc4oAW_DsHU5AwYcX00WHAr_ZDh-MvJvBrRBKYvHpQqGKP-kquETJSOOWu57gnKtFjlIh6Yb46TNZjCk2PeNzp_5HkIy7P48U5ZDTRRjypl9i84fjnxadDbiO6gJnfj_LktnFxGIMKQrbWRFIwgjflEm1SFjA"/><div class="flex flex-col"><span class="font-label-md text-label-md text-on-surface font-bold leading-tight">Sarah Javier</span><span class="font-label-sm text-label-sm text-on-surface-variant">Store Manager - Branch #04</span></div></div></div></header><main id="pos-workspace" class="w-full pt-20 px-gutter-desktop py-space-lg bg-background min-h-screen"><div class="flex flex-col w-full" data-workflow-mode="pos" data-mobile-pos-mode="catalog" id="pos-view">
+<!-- Mode Switcher & Operational Header Bar -->
+<div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-md mb-space-lg" id="pos-header">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-primary-container/20 text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider">Fast Lane Terminal</span>
+<span class="text-tertiary font-body-sm text-body-sm">•</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">wifi</span> Register 01 (Online)
+        </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Counter POS &amp; Restocking</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Quick sales and simple purchase planning • Shift 1 (06:00 - 14:00)</p>
+</div>
+<!-- Right Controls: Mode Toggle & Key Metrics -->
+<div class="flex flex-wrap items-center gap-space-md">
+<!-- Dual Workflow Switcher -->
+<div class="flex p-1 bg-surface-container-high rounded-xl">
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm transition-all" id="tab-pos-btn" onclick="switchWorkflowMode('pos')" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary-container">bolt</span>
+<span>Rapid POS</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" id="tab-restock-btn" onclick="switchWorkflowMode('restock')" type="button">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span>Restocking</span>
+</button>
+</div>
+<!-- Live Shift Stats Pills -->
+<div class="hidden sm:flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-sm">
+<div class="flex flex-col pr-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Today's Orders</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">142 <span class="font-body-sm text-body-sm text-secondary font-normal">↑12%</span></span>
+</div>
+<div class="w-px h-8 bg-surface-container-high"></div>
+<div class="flex flex-col pl-space-md pr-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Live Drawer</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">₱14,850.00</span>
+</div>
+<div class="w-px h-8 bg-surface-container-high"></div>
+<div class="flex flex-col pl-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Restock Requests</span>
+<span class="font-headline-sm text-headline-sm text-on-surface"><span id="restock-count">0</span> <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">pending</span></span>
+</div>
+</div>
+</div>
+</div>
+<div class="hidden" id="mobile-pos-action-bar" aria-live="polite">
+  <div class="flex items-center justify-between gap-3" id="mobile-catalog-actions">
+    <div class="flex min-w-0 flex-col">
+      <span class="text-xs font-semibold text-on-surface-variant">Current order · <span id="mobile-cart-count">0 items</span></span>
+      <strong class="text-lg font-extrabold text-on-surface" id="mobile-cart-total">₱0.00</strong>
+    </div>
+    <button class="flex h-11 shrink-0 items-center gap-1 rounded-lg bg-primary-container px-3 text-sm font-bold text-on-primary-container" id="mobile-review-order" type="button">
+      Review order<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+    </button>
+  </div>
+  <div class="hidden items-center justify-between gap-2" id="mobile-order-actions" hidden>
+    <button class="flex h-11 shrink-0 items-center gap-1 rounded-lg bg-surface-container px-2.5 text-xs font-bold text-on-surface" id="mobile-back-to-items" type="button">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span>Items
+    </button>
+    <div class="flex min-w-0 flex-col items-end">
+      <span class="text-[10px] font-bold uppercase text-on-surface-variant">Amount due</span>
+      <strong class="text-sm font-extrabold text-on-surface" id="mobile-order-due">₱0.00</strong>
+    </div>
+    <button class="h-11 shrink-0 rounded-lg bg-primary-container px-2.5 text-xs font-extrabold text-on-primary-container" id="mobile-complete-sale" type="button">Complete Sale</button>
+  </div>
+</div>
+<!-- Operational Grid Canvas -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start" id="pos-layout">
+<!-- LEFT PANEL: Terminal & Inventory Grid (8 Cols on XL) -->
+<div class="xl:col-span-8 flex flex-col gap-space-md" id="inventory-section" style="scroll-margin-top: 100px">
+<!-- Product search and restocking -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<p class="font-body-md text-body-md text-on-surface-variant">Tap a product to add it to the sale.</p>
+<!-- Restocking form toggle -->
+<button class="w-full sm:w-auto h-12 px-space-md rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md flex items-center justify-center gap-space-xs transition-colors whitespace-nowrap" onclick="toggleRestockForm()" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">add_circle</span>
+<span>Restock Items</span>
+<span class="px-1.5 py-0.5 text-[10px] bg-primary text-on-primary rounded font-mono font-bold">F6</span>
+</button>
+</div>
+<!-- Quick Category Select Bar -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 scrollbar-none">
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md shadow-xs whitespace-nowrap" onclick="filterCategory('all', this)">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+<span>All Items</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('cafe-milkshakes', this)">
+<span class="material-symbols-outlined text-[16px]">local_cafe</span>
+<span>Café &amp; Milkshakes</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('soda-beverages', this)">
+<span class="material-symbols-outlined text-[16px]">local_drink</span>
+<span>Soda &amp; Beverages</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('alcohol', this)">
+<span class="material-symbols-outlined text-[16px]">wine_bar</span>
+<span>Alcohol</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('junk-foods', this)">
+<span class="material-symbols-outlined text-[16px]">lunch_dining</span>
+<span>Junk Foods &amp; Biscuits</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('cigarettes', this)">
+<span class="material-symbols-outlined text-[16px]">smoking_rooms</span>
+<span>Cigarettes</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('pantry', this)">
+<span class="material-symbols-outlined text-[16px]">kitchen</span>
+<span>Condiments &amp; Pantry</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap" onclick="filterCategory('household', this)">
+<span class="material-symbols-outlined text-[16px]">cleaning_services</span>
+<span>Household &amp; Laundry</span>
+</button>
+</div>
+<!-- Quick Item Fast-Touch Tiles Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-space-md" id="product-grid">
+<!-- Product 1 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="cafe-milkshakes" onclick="addCartItem('SKU-77042', 'Banabana Fresh Milk Tea 500ml', 65.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Chilled bottle of Banabana fresh iced milk tea with rich boba pearls, condensation droplets on glass bottle under convenience counter lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTBDjEX2WN5atFP4-sjluVKUwz5zRZcRrXz1qLQua1ikKaVhKCcIHWCg4h1nQeRTAK0DJUke15HBj9Tona5fpURwrf2YeZTrRZIg_U3ap7nSm7rYDDFIBx-y06MMOIijkcwDmeMXOVW8_K5-rnNbiAqLc6LKL38gYm79eAEDJumZQ6vnt5BXN0E2PfeuydIrrvTUCHwPf6EAxRFMmWHtHGJsBYBoNGaBcO6csIZzI"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-77042</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> 38 in stock
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Banabana Fresh Milk Tea 500ml</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱65.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 2 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="junk-foods" onclick="addCartItem('SKU-31208', 'Crispy Banana Chips Garlic 120g', 48.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Gourmet bag of crispy roasted golden garlic banana chips on warm rustic shelf with ambient bodega lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuClxP0rwoSY41WOEQ_XU-2IQjLX2HdeDlnq9u8xMyyfdkgp9QDL9XyMOs0K3PNzSWy_9HADalbToVesMwn2SAsBI7Qvqamp1oMgGB2_3y--kWztA0DaHBWRN5a-nxTMe5Yati40WE3KG_RouoMl6flTYzYJMUWluOopH6IldulrFNiAON98KjoBzc7clKvCVDpzzpP_WZXyNno3vuZ-ZLQoBGxU53Sy1bzOyZhoQ4Q"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-31208</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> 52 in stock
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Crispy Banana Chips Garlic 120g</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱48.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 3 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="cafe-milkshakes" onclick="addCartItem('SKU-89110', 'Toasted Pastrami Panini', 95.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Crispy grill-pressed artisan pastrami panini with melted Swiss cheese oozing out, packaged in brown wax paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5aGY3qfeJm2M7vk3OQfyyyRkEA4ja8pBoz5Mg7X2iF_ZcaY5OfohbmTktZ30u1dpIuGIOG5QeBfsVaDVnA9Q61GWLC3qI85iCr2ExuqefuUxaHvTxNxMcDYplmiQZQLzaB83W0hSKI3Mk5BFjKZLkFLLpg_CULATr4ot03Vca53V6z7VfhMgtC0Ipix6C11XFpuFWJU4iF6Yn-XE7nam4U265fWGXLEa5sosImqE"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-89110</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-primary-container"></span> 8 left (Low)
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Toasted Pastrami Panini</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱95.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 4 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="cafe-milkshakes" onclick="addCartItem('SKU-44019', 'Iced Caramel Macchiato Bottle 350ml', 75.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Glass bottle of iced layered caramel macchiato coffee drink with amber caramel drizzle, chilled counter display" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjyIYsFtRtb4yQfy16l5iRsxpRKwI0W2zGCv9CoiFsIZ1nqWwEG5WB5SZrIITpqKxXQy2mhHBlA1d2iyFMcz2FtK4mINMjACyiWkS0NvbVpxcasPK0ZKFj8_F_qkWWd7TkYct6LRalQ_DRXFk8OoTD_--73rSHLOuy6ax8Cg5Ip5iW85obpiYDJp7rGsokIbj-fJqntac81hJCnM1f2wyA141-eqTjKPHTvAkp4Xc"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-44019</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> 24 in stock
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Iced Caramel Macchiato 350ml</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱75.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 5 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="junk-foods" onclick="addCartItem('SKU-10932', 'Spicy Tuna Onigiri Triangle', 55.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Japanese style triangle nori seaweed wrapped spicy tuna onigiri rice ball in tear-strip convenience mart plastic packaging" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9L5AcLy7Zs6knde0OU509QsVGMr8que5oWFHWYAn9IPctx3_hd6ojWq9bpVwSxn7O1vJ8xuwi7DMmK43wG3Vkj2yxdNqGyhQLSYiSiisMHL4c1n4nZfajkSEkAPu8eJhlSK07IJFlupGxrz96CrOp3Pcm_khs8lxkth9_1xSLh2i4lnmZqXYocDCCTM6HMbWqjKd8h6ZqkDvKC_FW8s82nMsSFkuPlaibiBW_nuU"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-10932</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> 19 in stock
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Spicy Tuna Onigiri Triangle</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱55.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 6 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="cafe-milkshakes" onclick="addCartItem('SKU-65239', 'Golden Honey Glazed Bun', 35.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Fluffy golden brioche bun baked with shimmering warm honey glaze and toasted sesame seeds in bakery display warmer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJztx_booB2Xu8SsPk20qW5Z0vvbq2ylyiAvMYzH7XkRGfIHrWXzPCC6IglmJCvzZSCIbaQOelFR7xmL04wBWcArIj0ZZf_-WV9rSxBGx8CTrjLHSRIZiG8Eg4Ec7n9vk1somMHpIMe7qUEmnsyUNae9iD6T561hZL-3uciYpp1Ar390I284-l_1m-s0BKbV3uEoCwV7WVY6coUurstD8VvGnkKQmsAE3thlsoJVw"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-65239</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> 40 in stock
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Golden Honey Glazed Bun</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱35.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 7 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="soda-beverages" onclick="addCartItem('SKU-20512', 'Sparkling Calamansi Soda 330ml', 42.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Ice-cold aluminum can of fizzy sparkling calamansi citrus soda with fresh citrus slice garnish and condensation" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgWFOwWBJefRgWQNgcddfJh75vSMXf5IihjirpI_aq5D-1deUFwRhCwBvesiGrXxZP1jotJUuCqM6DsIy7LVKwbdXLzrimIAfjFBDH52PnsmpAUkoj1EM5BkpbHtm5fs22b86VEuGkKB-u_hNn0sK3MldpbdMVhsl2qsVDBf7TlY4YTaEXQmIX9xVH4aIdtztUY0vl_jEEnmHdZ26buPlpwLSJUTW8zRmW3o2of5M"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-20512</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span> 65 in stock
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Sparkling Calamansi Soda 330ml</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱42.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 8 -->
+<div class="group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative cursor-pointer active:scale-[0.98]" data-category="cafe-milkshakes" onclick="addCartItem('SKU-89403', 'Roast Beef &amp; Cheddar Sub', 110.00)">
+<div class="relative w-full h-32 rounded-lg bg-surface-container-low mb-space-sm overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Fresh deli baguette roast beef sandwich with aged sharp cheddar cheese, crisp lettuce, and honey mustard sauce" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2OwROxkJl4bU-D3GWA5Py6xuKtGFWkG1P37W9IV8ZPmIML31-W209DJxHo1plhPlRa5SSGNSPFxdJvVOT0hfqvK03e0H3O4DWOiFMSim1nLaz48gJBeZJM6_M1m-bUK-gDsiZN7ocWgjUD68-l9fVsB74EDJtG0JOxReE5RYszwyPZMGpryLh3-SIlAhBOg7-rlo1x_ZE9EV87w5lvwspX8r8T5zU4hYHpW4OCXg"/>
+<span class="absolute top-2 left-2 px-space-xs py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface font-mono">SKU-89403</span>
+<span class="absolute bottom-2 right-2 px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-primary-container"></span> 4 left (Low)
+            </span>
+</div>
+<div class="flex flex-col flex-1 justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-tight">Roast Beef &amp; Cheddar Sub</h3>
+<div class="flex items-center justify-between mt-space-sm pt-space-xs">
+<span class="font-headline-md text-headline-md text-primary font-bold">₱110.00</span>
+<button class="h-9 px-space-sm rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:translate-y-0.5 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm rounded-xl bg-surface-container-lowest px-space-md py-space-sm" id="product-pagination" aria-label="Product pages">
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="product-page-summary" aria-live="polite"></span>
+<div class="flex items-center gap-2">
+<button class="pagination-control rounded-lg bg-surface-container-low px-3 py-2 font-label-sm text-label-sm text-on-surface" id="product-page-prev" type="button" aria-label="Previous products">Previous</button>
+<span class="font-label-sm text-label-sm text-on-surface" id="product-page-number" aria-live="polite"></span>
+<button class="pagination-control rounded-lg bg-surface-container-low px-3 py-2 font-label-sm text-label-sm text-on-surface" id="product-page-next" type="button" aria-label="Next products">Next</button>
+</div>
+</div>
+<!-- Restocking request form -->
+<div class="hidden bg-surface-container-low rounded-xl p-space-md shadow-sm transition-all" id="quick-stock-drawer">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">shopping_cart</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Restocking</span>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Purchase request</span>
+</div>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="toggleRestockForm()" type="button">
+<span class="material-symbols-outlined text-[20px]">expand_less</span>
+</button>
+</div>
+<p class="mb-space-sm font-body-sm text-body-sm text-on-surface-variant">Add what you plan to buy, where you will buy it, and the quantity. Requests stay in this page session and do not change current stock.</p>
+<form class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-sm" id="restock-form" onsubmit="handleRestockSubmit(event)">
+<div class="flex flex-col">
+<label class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase" for="restock-category">Item type</label>
+<select class="w-full h-10 px-space-sm bg-surface-container-lowest rounded-lg text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="restock-category" required="">
+<option value="">Choose a category</option>
+<option value="cafe-milkshakes">Café &amp; Milkshakes</option>
+<option value="soda-beverages">Soda &amp; Beverages</option>
+<option value="alcohol">Alcohol</option>
+<option value="junk-foods">Junk Foods &amp; Biscuits</option>
+<option value="cigarettes">Cigarettes</option>
+<option value="pantry">Condiments &amp; Pantry</option>
+<option value="household">Household &amp; Laundry</option>
+</select>
+</div>
+<div class="flex flex-col">
+<label class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase" for="restock-name">Item name</label>
+<input class="w-full h-10 px-space-sm bg-surface-container-lowest rounded-lg text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="restock-name" placeholder="e.g. Soy sauce 200ml" required="" type="text" maxlength="100"/>
+</div>
+<div class="flex flex-col">
+<label class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase" for="restock-source">Supplier / Store</label>
+<input class="w-full h-10 px-space-sm bg-surface-container-lowest rounded-lg text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="restock-source" placeholder="Where will you buy it?" required="" type="text" maxlength="100"/>
+</div>
+<div class="flex flex-col justify-end">
+<label class="font-label-sm text-label-sm text-on-surface-variant mb-1 uppercase" for="restock-qty">Quantity (units)</label>
+<div class="flex gap-space-xs">
+<input class="w-full h-10 px-space-sm bg-surface-container-lowest rounded-lg text-on-surface font-headline-sm text-headline-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary-container" id="restock-qty" min="1" required="" step="1" type="number" placeholder="0"/>
+<button class="h-10 px-space-md rounded-lg bg-secondary text-on-secondary hover:bg-secondary/90 font-label-md text-label-md font-bold flex items-center justify-center gap-1 active:translate-y-0.5 shadow-sm transition-all" type="submit">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add Request</span>
+</button>
+</div>
+</div>
+</form>
+<p class="hidden mt-space-xs rounded bg-secondary-container p-space-sm text-center font-label-sm text-label-sm text-on-secondary-container" id="restock-feedback" role="status" aria-live="polite"></p>
+<div class="mt-space-md flex flex-col gap-space-xs" id="restock-list" aria-live="polite">
+<p class="font-body-sm text-body-sm text-on-surface-variant">No restock requests yet.</p>
+</div>
+</div>
+</div>
+<!-- RIGHT PANEL: Fixed Transaction Cart & Tender Checkout Lane (4 Cols on XL) -->
+<div class="xl:col-span-4 flex flex-col bg-surface-container-lowest rounded-2xl shadow-md overflow-hidden sticky top-24" id="cart-panel">
+<!-- Cart Header Bar -->
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-3 h-3 rounded-full bg-primary-container animate-ping"></div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Order #1043</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Walk-in Counter • Terminal 01</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-space-xs rounded-lg text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors" onclick="clearCurrentCart()" title="Void / Clear Cart" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+</button>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-mono">F3</span>
+</div>
+</div>
+<!-- Line Items Scrollable Container -->
+<div class="p-space-md flex flex-col gap-space-sm max-h-[340px] overflow-y-auto" id="cart-item-list">
+<!-- Cart Item 1 -->
+<div class="cart-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-price="65.00" data-qty="2" data-sku="SKU-77042">
+<div class="flex flex-col flex-1 pr-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Banabana Fresh Milk Tea</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">SKU-77042 • ₱65.00 each</span>
+</div>
+<!-- Quantity Steppers -->
+<div class="flex items-center gap-1 mr-space-sm">
+<button class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform" onclick="adjustCartQty('SKU-77042', -1)" type="button">-</button>
+<span class="w-7 text-center font-headline-sm text-headline-sm font-bold text-on-surface item-qty-val">2</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform" onclick="adjustCartQty('SKU-77042', 1)" type="button">+</button>
+</div>
+<div class="flex flex-col items-end min-w-[70px]">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold item-total-val">₱130.00</span>
+<button class="text-on-surface-variant hover:text-error text-body-sm transition-colors mt-0.5" onclick="removeCartItem('SKU-77042')">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Cart Item 2 -->
+<div class="cart-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-price="95.00" data-qty="1" data-sku="SKU-89110">
+<div class="flex flex-col flex-1 pr-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Toasted Pastrami Panini</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">SKU-89110 • ₱95.00 each</span>
+</div>
+<!-- Quantity Steppers -->
+<div class="flex items-center gap-1 mr-space-sm">
+<button class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform" onclick="adjustCartQty('SKU-89110', -1)" type="button">-</button>
+<span class="w-7 text-center font-headline-sm text-headline-sm font-bold text-on-surface item-qty-val">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform" onclick="adjustCartQty('SKU-89110', 1)" type="button">+</button>
+</div>
+<div class="flex flex-col items-end min-w-[70px]">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold item-total-val">₱95.00</span>
+<button class="text-on-surface-variant hover:text-error text-body-sm transition-colors mt-0.5" onclick="removeCartItem('SKU-89110')">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Cart Item 3 -->
+<div class="cart-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-price="48.00" data-qty="1" data-sku="SKU-31208">
+<div class="flex flex-col flex-1 pr-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Crispy Banana Chips Garlic</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">SKU-31208 • ₱48.00 each</span>
+</div>
+<!-- Quantity Steppers -->
+<div class="flex items-center gap-1 mr-space-sm">
+<button class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform" onclick="adjustCartQty('SKU-31208', -1)" type="button">-</button>
+<span class="w-7 text-center font-headline-sm text-headline-sm font-bold text-on-surface item-qty-val">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform" onclick="adjustCartQty('SKU-31208', 1)" type="button">+</button>
+</div>
+<div class="flex flex-col items-end min-w-[70px]">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold item-total-val">₱48.00</span>
+<button class="text-on-surface-variant hover:text-error text-body-sm transition-colors mt-0.5" onclick="removeCartItem('SKU-31208')">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Financial Calculation Bar -->
+<div class="p-space-md bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-on-surface-variant font-body-md text-body-md">
+<span>Subtotal (4 items)</span>
+<span class="font-mono font-semibold text-on-surface" id="cart-subtotal">₱273.00</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span>Govt VAT / Sales Tax (12% incl.)</span>
+<span class="material-symbols-outlined text-[14px]">info</span>
+</span>
+<span class="font-mono" id="cart-tax">₱29.25</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
+<span>Store Senior / PWD Discount</span>
+<span class="text-secondary font-semibold font-mono">-₱0.00</span>
+</div>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<div class="flex items-baseline justify-between pt-1">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total Amount Due</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">PHP Currency</span>
+</div>
+<span class="font-numeric-total text-numeric-total text-on-surface font-black tracking-tight" id="cart-total">₱273.00</span>
+</div>
+</div>
+<!-- Payment Tender Selection -->
+<div class="p-space-md flex flex-col gap-space-sm bg-surface-container-lowest">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Tender Payment Method</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">F10</span>
+</div>
+<!-- Tender Methods Grid -->
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="tender-btn flex flex-col items-center justify-center p-space-xs rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-xs active:translate-y-0.5 transition-all" onclick="selectPaymentMethod('cash', this)" type="button">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span class="text-xs mt-0.5">Cash Tender</span>
+</button>
+<button class="tender-btn flex flex-col items-center justify-center p-space-xs rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all" onclick="selectPaymentMethod('qr', this)" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">qr_code_scanner</span>
+<span class="text-xs mt-0.5">GCash / Maya</span>
+</button>
+</div>
+<!-- Quick Cash Preset Denomination Buttons -->
+<div class="grid grid-cols-4 gap-1.5 pt-1" id="quick-cash-presets">
+<button class="h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold font-mono active:scale-95 transition-transform" onclick="applyCashTender(273.00)" type="button">Exact ₱273</button>
+<button class="h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold font-mono active:scale-95 transition-transform" onclick="applyCashTender(300.00)" type="button">₱300</button>
+<button class="h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold font-mono active:scale-95 transition-transform" onclick="applyCashTender(500.00)" type="button">₱500</button>
+<button class="h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-bold font-mono active:scale-95 transition-transform" onclick="applyCashTender(1000.00)" type="button">₱1,000</button>
+</div>
+<!-- Primary Action Checkout Button -->
+<button class="w-full h-14 mt-1 rounded-xl bg-primary-container hover:bg-primary-container/90 text-on-primary-container font-headline-sm text-headline-sm font-extrabold flex items-center justify-center gap-space-sm shadow-md active:translate-y-1 transition-all" id="tender-checkout-btn" onclick="executeCheckoutTransaction()" type="button">
+<span class="material-symbols-outlined text-[24px]">receipt_long</span>
+<span>Complete Sale &amp; Print Receipt</span>
+<kbd class="px-space-xs py-0.5 rounded bg-on-primary-container/15 text-on-primary-container font-mono text-[12px] uppercase">Space</kbd>
+</button>
+<!-- Secondary Register Actions -->
+<div class="grid grid-cols-3 gap-space-xs pt-1">
+<button class="py-space-xs px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="alert('Transaction placed on hold! Assigned Hold Slip #04.')" type="button">
+<span class="material-symbols-outlined text-[16px]">pause_circle</span>
+<span>Hold (F4)</span>
+</button>
+<button class="py-space-xs px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="alert('Promo code or Senior/PWD discount lookup activated.')" type="button">
+<span class="material-symbols-outlined text-[16px]">loyalty</span>
+<span>Discount</span>
+</button>
+<button class="py-space-xs px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="openCashDrawerPanel()" type="button">
+<span class="material-symbols-outlined text-[16px]">point_of_sale</span>
+<span>Drawer (F8)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Client-side Script for Terminal & Stock Actions -->
+<script>
+    // State items
+    let cart = [
+      { sku: 'SKU-77042', name: 'Banabana Fresh Milk Tea 500ml', price: 65.0, qty: 2 },
+      { sku: 'SKU-89110', name: 'Toasted Pastrami Panini', price: 95.0, qty: 1 },
+      { sku: 'SKU-31208', name: 'Crispy Banana Chips Garlic 120g', price: 48.0, qty: 1 }
+    ];
+
+    function renderCart() {
+      const container = document.getElementById('cart-item-list');
+      if (!container) return;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 flex flex-col items-center justify-center text-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-[48px] text-outline-variant mb-2">shopping_basket</span>
+            <p class="font-headline-sm text-headline-sm text-on-surface">Cart is empty</p>
+            <p class="font-body-sm text-body-sm">Search the catalog or tap a product to add it.</p>
+          </div>
+        `;
+        updateFinancials(0);
+        return;
+      }
+
+      let subtotal = 0;
+      let html = '';
+
+      cart.forEach(item => {
+        const itemTotal = item.price * item.qty;
+        subtotal += itemTotal;
+        html += `
+          <div class="cart-row flex items-center justify-between p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-colors" data-sku="${item.sku}">
+            <div class="flex flex-col flex-1 pr-space-sm">
+              <span class="font-headline-sm text-headline-sm text-on-surface leading-tight">${item.name}</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant font-mono">${item.sku} • ₱${item.price.toFixed(2)} each</span>
+            </div>
+            <div class="flex items-center gap-1 mr-space-sm">
+              <button onclick="adjustCartQty('${item.sku}', -1)" type="button" class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform">-</button>
+              <span class="w-7 text-center font-headline-sm text-headline-sm font-bold text-on-surface">${item.qty}</span>
+              <button onclick="adjustCartQty('${item.sku}', 1)" type="button" class="w-8 h-8 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold flex items-center justify-center active:scale-95 transition-transform">+</button>
+            </div>
+            <div class="flex flex-col items-end min-w-[70px]">
+              <span class="font-headline-sm text-headline-sm text-on-surface font-bold">₱${itemTotal.toFixed(2)}</span>
+              <button onclick="removeCartItem('${item.sku}')" class="text-on-surface-variant hover:text-error text-body-sm transition-colors mt-0.5">
+                <span class="material-symbols-outlined text-[16px]">close</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateFinancials(subtotal);
+    }
+
+    function updateFinancials(subtotal) {
+      const tax = subtotal * 0.12 * (1 / 1.12);
+      const subtotalEl = document.getElementById('cart-subtotal');
+      const taxEl = document.getElementById('cart-tax');
+      const totalEl = document.getElementById('cart-total');
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+
+      const mobileCountEl = document.getElementById('mobile-cart-count');
+      const mobileTotalEl = document.getElementById('mobile-cart-total');
+      const mobileDueEl = document.getElementById('mobile-order-due');
+      if (mobileCountEl) mobileCountEl.textContent = `${count} item${count === 1 ? '' : 's'}`;
+      if (mobileTotalEl) mobileTotalEl.textContent = '₱' + subtotal.toFixed(2);
+      if (mobileDueEl) mobileDueEl.textContent = '₱' + subtotal.toFixed(2);
+
+      if (subtotalEl) subtotalEl.textContent = '₱' + subtotal.toFixed(2);
+      if (taxEl) taxEl.textContent = '₱' + tax.toFixed(2);
+      if (totalEl) totalEl.textContent = '₱' + subtotal.toFixed(2);
+      const exactButton = document.querySelector('#quick-cash-presets button');
+      if (exactButton) {
+        exactButton.textContent = 'Exact ₱' + subtotal.toFixed(0);
+        exactButton.setAttribute('onclick', `applyCashTender(${subtotal.toFixed(2)})`);
+      }
+      const subtotalLabel = subtotalEl && subtotalEl.parentElement ? subtotalEl.parentElement.querySelector('span') : null;
+      if (subtotalLabel) subtotalLabel.textContent = `Subtotal (${count} item${count === 1 ? '' : 's'})`;
+    }
+
+    function addCartItem(sku, name, price) {
+      const existing = cart.find(i => i.sku === sku);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ sku, name, price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function adjustCartQty(sku, delta) {
+      const item = cart.find(i => i.sku === sku);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.sku !== sku);
+      }
+      renderCart();
+    }
+
+    function removeCartItem(sku) {
+      cart = cart.filter(i => i.sku !== sku);
+      renderCart();
+    }
+
+    function clearCurrentCart() {
+      if (cart.length === 0) return;
+      if (confirm('Void entire current cart order?')) {
+        cart = [];
+        renderCart();
+      }
+    }
+
+    let activeCategory = 'all';
+    let activeProductPage = 1;
+    const productsPerPage = 4;
+    const sampleProducts = [
+      { sku: 'SKU-32111', name: 'Datu Puti Soy Sauce 200ml', category: 'pantry', section: 'Condiments & Pantry', unit: 'Bottle', price: 20, stock: 24 },
+      { sku: 'SKU-32112', name: 'Maggi Magic Sarap 8g', category: 'pantry', section: 'Condiments & Pantry', unit: 'Sachet', price: 3, stock: 50 },
+      { sku: 'SKU-32113', name: 'Iodized Salt', category: 'pantry', section: 'Condiments & Pantry', unit: 'Pack', price: 10, stock: 20 },
+      { sku: 'SKU-42111', name: 'Ariel Detergent Powder', category: 'household', section: 'Household & Laundry', unit: 'Sachet', price: 8, stock: 40 },
+      { sku: 'SKU-42112', name: 'Joy Dishwashing Liquid', category: 'household', section: 'Household & Laundry', unit: 'Bottle', price: 15, stock: 24 }
+    ];
+    const inventoryCategories = [
+      { value: 'cafe-milkshakes', label: 'Café & Milkshakes' },
+      { value: 'soda-beverages', label: 'Soda & Beverages' },
+      { value: 'alcohol', label: 'Alcohol' },
+      { value: 'junk-foods', label: 'Junk Foods & Biscuits' },
+      { value: 'cigarettes', label: 'Cigarettes' },
+      { value: 'pantry', label: 'Condiments & Pantry' },
+      { value: 'household', label: 'Household & Laundry' }
+    ];
+    const inventoryItems = [
+      { sku: 'SKU-77042', name: 'Banabana Fresh Milk Tea 500ml', category: 'cafe-milkshakes', unit: 'Bottle', price: 65, stock: 38 },
+      { sku: 'SKU-31208', name: 'Crispy Banana Chips Garlic 120g', category: 'junk-foods', unit: 'Pack', price: 48, stock: 52 },
+      { sku: 'SKU-89110', name: 'Toasted Pastrami Panini', category: 'cafe-milkshakes', unit: 'Piece', price: 95, stock: 8 },
+      { sku: 'SKU-44019', name: 'Iced Caramel Macchiato Bottle 350ml', category: 'cafe-milkshakes', unit: 'Bottle', price: 75, stock: 24 },
+      { sku: 'SKU-10932', name: 'Spicy Tuna Onigiri Triangle', category: 'junk-foods', unit: 'Pack', price: 55, stock: 19 },
+      { sku: 'SKU-65239', name: 'Golden Honey Glazed Bun', category: 'cafe-milkshakes', unit: 'Piece', price: 35, stock: 40 },
+      { sku: 'SKU-20512', name: 'Sparkling Calamansi Soda 330ml', category: 'soda-beverages', unit: 'Can', price: 42, stock: 65 },
+      { sku: 'SKU-89403', name: 'Roast Beef & Cheddar Sub', category: 'cafe-milkshakes', unit: 'Piece', price: 110, stock: 4 },
+      ...sampleProducts.map(product => ({
+        sku: product.sku,
+        name: product.name,
+        category: product.category,
+        unit: product.unit,
+        price: product.price,
+        stock: product.stock,
+        unitCostCents: product.unitCostCents
+      }))
+    ];
+
+    function createSampleProductTile(product) {
+      const grid = document.getElementById('product-grid');
+      if (!grid) return;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.dataset.category = product.category;
+      card.dataset.sku = product.sku;
+      card.className = 'group rounded-xl bg-surface-container-lowest p-space-md text-left shadow-sm transition-all hover:shadow-md active:scale-[0.98]';
+      card.innerHTML = `<span class="mb-space-sm flex h-24 items-center justify-center rounded-lg bg-surface-container-low text-primary"><span class="material-symbols-outlined text-[40px]">inventory_2</span></span><span class="block font-mono text-[11px] text-on-surface-variant"></span><span class="mt-1 block font-headline-sm text-headline-sm text-on-surface"></span><span class="item-stock mt-1 block text-xs text-on-surface-variant"></span><span class="mt-space-sm flex items-center justify-between"><span class="font-headline-md text-headline-md text-primary"></span><span class="rounded-lg bg-primary-container px-2 py-1 text-xs font-bold text-on-primary-container">Add</span></span>`;
+      const fields = card.querySelectorAll('span.block, span.font-headline-md');
+      fields[0].textContent = product.sku;
+      fields[1].textContent = product.name;
+      fields[2].textContent = `${product.section || product.category} · ${product.unit} · ${product.stock} in stock`;
+      fields[3].textContent = `₱${Number(product.price).toFixed(2)}`;
+      card.setAttribute('aria-label', `Add ${product.name}, ${product.unit}, ₱${Number(product.price).toFixed(2)}`);
+      card.addEventListener('click', () => {
+        const currentItem = inventoryItems.find(item => item.sku === product.sku) || product;
+        addCartItem(currentItem.sku, currentItem.name, Number(currentItem.price));
+      });
+      grid.appendChild(card);
+      renderProductPage();
+    }
+
+    function addSampleProducts() {
+      sampleProducts.forEach(createSampleProductTile);
+    }
+
+    addSampleProducts();
+
+    function renderProductPage() {
+      const tiles = Array.from(document.querySelectorAll('#product-grid > [data-category]'));
+      const query = (document.getElementById('product-search')?.value || '').trim().toLowerCase();
+      const filtered = tiles.filter(tile => {
+        const categoryMatches = activeCategory === 'all' || tile.dataset.category === activeCategory;
+        const searchMatches = !query || tile.textContent.toLowerCase().includes(query);
+        return categoryMatches && searchMatches;
+      });
+      const pageCount = Math.max(1, Math.ceil(filtered.length / productsPerPage));
+      activeProductPage = Math.min(activeProductPage, pageCount);
+      const start = (activeProductPage - 1) * productsPerPage;
+
+      tiles.forEach(tile => { tile.style.display = 'none'; });
+      filtered.slice(start, start + productsPerPage).forEach(tile => { tile.style.display = 'flex'; });
+
+      const summary = document.getElementById('product-page-summary');
+      const number = document.getElementById('product-page-number');
+      const previous = document.getElementById('product-page-prev');
+      const next = document.getElementById('product-page-next');
+      const pagination = document.getElementById('product-pagination');
+      let empty = document.getElementById('no-product-results');
+      if (!empty) {
+        empty = document.createElement('p');
+        empty.id = 'no-product-results';
+        empty.className = 'hidden col-span-full rounded-xl bg-surface-container-lowest p-space-lg text-center text-on-surface-variant';
+        empty.textContent = 'No products match your search.';
+        document.getElementById('product-grid').appendChild(empty);
+      }
+      empty.classList.toggle('hidden', filtered.length > 0);
+      pagination.classList.toggle('hidden', filtered.length <= productsPerPage);
+      if (summary) summary.textContent = filtered.length ? `Showing ${start + 1}–${Math.min(start + productsPerPage, filtered.length)} of ${filtered.length} products` : 'No products found';
+      if (number) number.textContent = `Page ${activeProductPage} of ${pageCount}`;
+      if (previous) previous.disabled = activeProductPage === 1;
+      if (next) next.disabled = activeProductPage === pageCount;
+    }
+
+    function filterCategory(cat, btn) {
+      activeCategory = cat;
+      activeProductPage = 1;
+      document.querySelectorAll('.category-pill').forEach(button => {
+        button.className = 'category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors whitespace-nowrap';
+      });
+      btn.className = 'category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md shadow-xs whitespace-nowrap';
+      renderProductPage();
+    }
+
+    function selectPaymentMethod(type, btn) {
+      document.querySelectorAll('.tender-btn').forEach(b => {
+        b.className = 'tender-btn flex flex-col items-center justify-center p-space-xs rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all';
+      });
+      btn.className = 'tender-btn flex flex-col items-center justify-center p-space-xs rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-bold shadow-xs active:translate-y-0.5 transition-all';
+    }
+
+    function applyCashTender(amount) {
+      const subtotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+      const change = amount - subtotal;
+      if (change < 0) {
+        showToast('Tender amount is less than the amount due.', 'error');
+      } else {
+        showToast('Cash tendered: ₱' + amount.toFixed(2) + ' • Change: ₱' + change.toFixed(2), 'success');
+      }
+    }
+
+    function executeCheckoutTransaction() {
+      if (cart.length === 0) {
+        showToast('Cart is currently empty.', 'error');
+        return;
+      }
+      const subtotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+      showToast('Sale complete • ₱' + subtotal.toFixed(2) + ' • Receipt sent to printer', 'success');
+      cart = [];
+      renderCart();
+    }
+
+    function toggleRestockForm() {
+      const drawer = document.getElementById('quick-stock-drawer');
+      if (drawer) {
+        drawer.classList.toggle('hidden');
+      }
+    }
+
+    let mobileCatalogScrollTop = 0;
+
+    function setMobilePosMode(mode) {
+      const posView = document.getElementById('pos-view');
+      const catalogActions = document.getElementById('mobile-catalog-actions');
+      const orderActions = document.getElementById('mobile-order-actions');
+      if (!posView || !catalogActions || !orderActions) return;
+
+      const showingOrder = mode === 'order';
+      if (showingOrder) mobileCatalogScrollTop = window.scrollY;
+      posView.dataset.mobilePosMode = showingOrder ? 'order' : 'catalog';
+      catalogActions.hidden = showingOrder;
+      catalogActions.classList.toggle('hidden', showingOrder);
+      orderActions.hidden = !showingOrder;
+      orderActions.classList.toggle('hidden', !showingOrder);
+
+      window.requestAnimationFrame(() => {
+        window.scrollTo(0, showingOrder ? 0 : mobileCatalogScrollTop);
+      });
+    }
+
+    const restockRequests = [];
+
+    function handleRestockSubmit(e) {
+      e.preventDefault();
+      const form = document.getElementById('restock-form');
+      const categoryInput = document.getElementById('restock-category');
+      const nameInput = document.getElementById('restock-name');
+      const sourceInput = document.getElementById('restock-source');
+      const quantityInput = document.getElementById('restock-qty');
+      const feedback = document.getElementById('restock-feedback');
+      const list = document.getElementById('restock-list');
+      if (!form || !categoryInput || !nameInput || !sourceInput || !quantityInput || !feedback || !list) return;
+
+      const category = categoryInput.selectedOptions[0]?.textContent?.trim() || '';
+      const name = nameInput.value.trim();
+      const source = sourceInput.value.trim();
+      const quantity = Number(quantityInput.value);
+      if (!category || !name || !source || !Number.isSafeInteger(quantity) || quantity < 1) {
+        form.reportValidity();
+        feedback.textContent = 'Choose an item type, enter an item name and supplier/store, and use a whole quantity of at least 1.';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      const request = { category, name, source, quantity };
+      restockRequests.unshift(request);
+      document.getElementById('restock-count').textContent = String(restockRequests.length);
+      window.dispatchEvent(new Event('restock-requests-updated'));
+      const emptyState = list.querySelector('p');
+      if (emptyState) emptyState.remove();
+
+      const row = document.createElement('div');
+      row.className = 'flex flex-col gap-1 rounded-lg bg-surface-container-lowest p-space-sm sm:flex-row sm:items-center sm:justify-between';
+      const details = document.createElement('span');
+      details.className = 'font-label-md text-label-md text-on-surface';
+      details.textContent = `${request.name} · ${request.category} · ${request.quantity} units`;
+      const sourceLabel = document.createElement('span');
+      sourceLabel.className = 'font-body-sm text-body-sm text-on-surface-variant';
+      sourceLabel.textContent = `Buy from ${request.source}`;
+      row.append(details, sourceLabel);
+      list.prepend(row);
+
+      feedback.textContent = `Restock request added: ${quantity} × ${name} from ${source}.`;
+      feedback.classList.remove('hidden');
+      form.reset();
+    }
+
+    function switchWorkflowMode(mode) {
+      const posBtn = document.getElementById('tab-pos-btn');
+      const restockBtn = document.getElementById('tab-restock-btn');
+      const drawer = document.getElementById('quick-stock-drawer');
+      const posView = document.getElementById('pos-view');
+      const mobileActionBar = document.getElementById('mobile-pos-action-bar');
+      const isRestocking = mode === 'restock';
+      if (posView) posView.dataset.workflowMode = isRestocking ? 'restock' : 'pos';
+      if (mobileActionBar) mobileActionBar.hidden = isRestocking;
+
+      if (isRestocking) {
+        posBtn.className = 'flex items-center gap-space-xs px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all';
+        restockBtn.className = 'flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm transition-all';
+        if (drawer && drawer.classList.contains('hidden')) {
+          drawer.classList.remove('hidden');
+        }
+        document.getElementById('restock-category')?.focus();
+      } else {
+        restockBtn.className = 'flex items-center gap-space-xs px-space-md py-space-xs rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all';
+        posBtn.className = 'flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm transition-all';
+        if (drawer) drawer.classList.add('hidden');
+        document.getElementById('product-search')?.focus();
+      }
+    }
+
+    const productSearchInput = document.getElementById('product-search');
+    const productSearchResults = document.createElement('div');
+    productSearchResults.id = 'product-search-results';
+    productSearchResults.setAttribute('role', 'listbox');
+    productSearchResults.setAttribute('aria-label', 'Matching inventory items');
+    productSearchResults.hidden = true;
+    productSearchInput?.setAttribute('role', 'combobox');
+    productSearchInput?.setAttribute('aria-autocomplete', 'list');
+    productSearchInput?.setAttribute('aria-controls', productSearchResults.id);
+    productSearchInput?.setAttribute('aria-expanded', 'false');
+    productSearchInput?.parentElement?.appendChild(productSearchResults);
+
+    function hideProductSearchResults() {
+      productSearchResults.hidden = true;
+      productSearchInput?.setAttribute('aria-expanded', 'false');
+    }
+
+    window.closeProductSearchResults = hideProductSearchResults;
+
+    function renderProductSearchResults() {
+      const query = productSearchInput?.value.trim().toLowerCase() || '';
+      productSearchResults.replaceChildren();
+      if (!query) {
+        hideProductSearchResults();
+        return;
+      }
+
+      const matches = inventoryItems.filter(item =>
+        `${item.name} ${item.sku}`.toLowerCase().includes(query)
+      ).slice(0, 8);
+      if (matches.length === 0) {
+        const emptyState = document.createElement('p');
+        emptyState.className = 'px-3 py-4 text-sm text-on-surface-variant';
+        emptyState.textContent = 'No matching items. Check the name or SKU.';
+        productSearchResults.appendChild(emptyState);
+      } else {
+        matches.forEach(item => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('role', 'option');
+          button.setAttribute('aria-selected', 'false');
+          button.disabled = item.stock <= 0;
+          button.className = 'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-none disabled:cursor-not-allowed disabled:opacity-50';
+
+          const details = document.createElement('span');
+          details.className = 'flex min-w-0 flex-col';
+          const name = document.createElement('span');
+          name.className = 'truncate text-sm font-bold text-on-surface';
+          name.textContent = item.name;
+          const meta = document.createElement('span');
+          meta.className = 'mt-1 text-xs text-on-surface-variant';
+          meta.textContent = `${item.sku} · ${item.stock} ${item.unit} available`;
+          details.append(name, meta);
+
+          const action = document.createElement('span');
+          action.className = 'shrink-0 rounded-lg bg-primary-container px-2.5 py-2 text-xs font-bold text-on-primary-container';
+          action.textContent = item.stock > 0 ? `Add · ${new Intl.NumberFormat('en-PH', {
+            style: 'currency',
+            currency: 'PHP'
+          }).format(item.price)}` : 'Out of stock';
+          button.append(details, action);
+          button.addEventListener('click', () => {
+            if (item.stock <= 0) return;
+            addCartItem(item.sku, item.name, item.price);
+            productSearchInput.value = '';
+            activeProductPage = 1;
+            renderProductPage();
+            hideProductSearchResults();
+            productSearchInput.focus();
+            showToast(`${item.name} added to the current order.`, 'success');
+          });
+          productSearchResults.appendChild(button);
+        });
+      }
+
+      productSearchResults.hidden = false;
+      productSearchInput?.setAttribute('aria-expanded', 'true');
+    }
+
+    productSearchInput?.addEventListener('input', () => {
+      activeProductPage = 1;
+      renderProductPage();
+      renderProductSearchResults();
+    });
+    productSearchInput?.addEventListener('focus', () => {
+      if (productSearchInput.value.trim()) renderProductSearchResults();
+    });
+    productSearchInput?.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' && !productSearchResults.hidden) {
+        event.preventDefault();
+        productSearchResults.querySelector('button:not(:disabled)')?.focus();
+      } else if (event.key === 'Escape') {
+        hideProductSearchResults();
+      }
+    });
+    productSearchResults.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        hideProductSearchResults();
+        productSearchInput?.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!productSearchInput?.parentElement?.contains(event.target)) hideProductSearchResults();
+    });
+    document.getElementById('product-page-prev')?.addEventListener('click', () => {
+      activeProductPage -= 1;
+      renderProductPage();
+    });
+    document.getElementById('product-page-next')?.addEventListener('click', () => {
+      activeProductPage += 1;
+      renderProductPage();
+    });
+    document.querySelector('nav a[data-path="inventory-foods-drinks"]')?.addEventListener('click', event => {
+      event.preventDefault();
+      showWorkspaceView('inventory');
+    });
+    document.querySelector('nav a[data-path="sales-stock-entry"]')?.addEventListener('click', event => {
+      event.preventDefault();
+      showWorkspaceView('pos');
+    });
+    document.getElementById('mobile-review-order')?.addEventListener('click', () => setMobilePosMode('order'));
+    document.getElementById('mobile-back-to-items')?.addEventListener('click', () => setMobilePosMode('catalog'));
+    document.getElementById('mobile-complete-sale')?.addEventListener('click', () => {
+    const hasItems = cart.length > 0;
+    executeCheckoutTransaction();
+    if (hasItems && cart.length === 0) setMobilePosMode('catalog');
+    });
+    updateFinancials(cart.reduce((sum, item) => sum + item.price * item.qty, 0));
+    renderProductPage();
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F6') {
+        e.preventDefault();
+        toggleRestockForm();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('product-search')?.focus();
+      }
+    });
+  </script>
+  </div>
+  <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+<section class="hidden flex-col gap-space-lg" id="dashboard-view" aria-labelledby="dashboard-heading">
+  <div class="flex flex-col gap-space-sm sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="mb-1 text-sm font-semibold uppercase tracking-wider text-primary">Main Counter &amp; ERP</p>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface" id="dashboard-heading">Dashboard Overview</h1>
+      <p class="mt-1 text-sm text-on-surface-variant">Store performance, live inventory, and shift readiness.</p>
+    </div>
+    <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">Live inventory · Session data</span>
+  </div>
+
+  <section class="grid grid-cols-1 gap-space-md sm:grid-cols-2 2xl:grid-cols-4" aria-label="Store summary">
+    <article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface-variant"><span class="rounded-lg bg-surface-container-low p-2 text-primary"><span class="material-symbols-outlined">payments</span></span>Today's Sales</span>
+        <span class="rounded-full bg-surface-container px-2 py-1 text-xs font-semibold text-on-surface-variant">Not connected</span>
+      </div>
+      <div class="mt-5">
+        <p class="font-numeric-total text-numeric-total text-on-surface" id="dashboard-sales-value">—</p>
+        <p class="mt-1 text-xs text-on-surface-variant">Sales totals appear when completed sales are recorded.</p>
+      </div>
+    </article>
+    <article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface-variant"><span class="rounded-lg bg-surface-container-low p-2 text-tertiary"><span class="material-symbols-outlined">shelves</span></span>Stock Value</span>
+        <span class="rounded-full bg-secondary-container px-2 py-1 text-xs font-bold text-on-secondary-container">Retail value</span>
+      </div>
+      <div class="mt-5">
+        <p class="font-numeric-total text-numeric-total text-on-surface" id="dashboard-stock-value">₱0.00</p>
+        <p class="mt-1 text-xs text-on-surface-variant"><span id="dashboard-product-count">0</span> products tracked</p>
+      </div>
+    </article>
+    <article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface-variant"><span class="rounded-lg bg-error-container p-2 text-on-error-container"><span class="material-symbols-outlined">warning</span></span>Low Stock Alerts</span>
+        <span class="rounded-full bg-error-container px-2 py-1 text-xs font-bold text-on-error-container">Needs review</span>
+      </div>
+      <div class="mt-5">
+        <p class="font-numeric-total text-numeric-total text-error"><span id="dashboard-low-count">0</span> items</p>
+        <button class="mt-1 text-xs font-bold text-primary underline" id="dashboard-review-low" type="button">Review low-stock items</button>
+      </div>
+    </article>
+    <article class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface-variant"><span class="rounded-lg bg-surface-container-low p-2 text-secondary"><span class="material-symbols-outlined">inventory</span></span>Restock Requests</span>
+        <span class="rounded-full bg-surface-container px-2 py-1 text-xs font-semibold text-on-surface-variant">Planning</span>
+      </div>
+      <div class="mt-5">
+        <p class="font-numeric-total text-numeric-total text-on-surface"><span id="dashboard-restock-count">0</span> pending</p>
+        <p class="mt-1 text-xs text-on-surface-variant">Requests are not yet received stock.</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="grid grid-cols-1 items-start gap-space-lg xl:grid-cols-12">
+    <section class="flex flex-col gap-space-md xl:col-span-8" aria-labelledby="dashboard-inventory-heading">
+      <div class="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-space-sm">
+          <div class="flex items-center gap-3">
+            <span class="h-8 w-1.5 rounded-full bg-primary-container"></span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface" id="dashboard-inventory-heading">Live Store Inventory</h2>
+              <p class="text-xs text-on-surface-variant">Quick stock adjustments are shared with the Inventory and POS views.</p>
+            </div>
+          </div>
+          <button class="flex h-10 items-center gap-2 rounded-lg bg-primary-container px-3 text-sm font-bold text-on-primary-container" id="dashboard-add-item" type="button">
+            <span class="material-symbols-outlined text-[18px]">add_circle</span>Add New Item
+          </button>
+        </div>
+        <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="dashboard-category-filters" aria-label="Filter dashboard inventory by category"></div>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <label class="relative">
+              <span class="sr-only">Search dashboard inventory</span>
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
+              <input class="h-10 w-full rounded-lg bg-surface-container-low pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary-container sm:w-56" id="dashboard-inventory-search" placeholder="Search item or SKU" type="search"/>
+            </label>
+            <button class="flex h-10 items-center justify-center gap-1 rounded-lg bg-error-container px-3 text-xs font-bold text-on-error-container" id="dashboard-low-filter" type="button" aria-pressed="false">
+              <span class="material-symbols-outlined text-[17px]">priority_high</span>Low stock
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[790px] border-collapse text-left">
+            <thead>
+              <tr class="bg-surface-container-low/70 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+                <th class="px-4 py-3">Item &amp; SKU</th>
+                <th class="px-3 py-3">Category</th>
+                <th class="px-3 py-3 text-right">Price</th>
+                <th class="px-3 py-3 text-center">Stock</th>
+                <th class="px-3 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Quick Stock Tender</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container-low text-sm" id="dashboard-inventory-body"></tbody>
+          </table>
+        </div>
+        <footer class="flex flex-col gap-3 bg-surface-container-low/50 p-space-md text-xs sm:flex-row sm:items-center sm:justify-between">
+          <span class="text-on-surface-variant" id="dashboard-page-summary" aria-live="polite"></span>
+          <div class="flex items-center gap-2">
+            <button class="rounded-lg bg-surface-container px-3 py-2 text-on-surface disabled:opacity-40" id="dashboard-prev" type="button">Previous</button>
+            <span class="min-w-24 text-center font-bold" id="dashboard-page-number" aria-live="polite"></span>
+            <button class="rounded-lg bg-surface-container px-3 py-2 text-on-surface disabled:opacity-40" id="dashboard-next" type="button">Next</button>
+            <button class="ml-1 flex items-center gap-1 rounded-lg bg-surface-container px-3 py-2 text-on-surface" id="dashboard-export" type="button">
+              <span class="material-symbols-outlined text-[17px]">file_download</span>Export CSV
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <aside class="flex flex-col gap-space-md xl:col-span-4" aria-label="Store ledger and cash reconciliation">
+      <section class="flex flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="rounded-lg bg-surface-container p-2 text-primary"><span class="material-symbols-outlined">account_balance_wallet</span></span>
+            <div>
+              <h2 class="font-headline-sm text-headline-sm text-on-surface">Store Balance Sheet &amp; Ledger</h2>
+              <p class="text-xs text-on-surface-variant">Sample balances · edit in the full ledger.</p>
+            </div>
+          </div>
+          <span class="rounded-full bg-surface-container px-2 py-1 text-[10px] font-bold text-on-surface-variant">Preview</span>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg bg-surface-container-low/60 p-space-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-on-surface">Current Assets</span>
+            <span class="text-xs font-semibold text-on-surface-variant">Session estimate</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-on-surface-variant">Cash drawer</span>
+            <span class="font-bold text-on-surface" id="dashboard-ledger-drawer">₱14,850.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-on-surface-variant">Safe cash</span>
+            <span class="font-bold text-on-surface" id="dashboard-ledger-safe">₱0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-on-surface-variant">Inventory retail value</span>
+            <span class="font-bold text-on-surface" id="dashboard-ledger-stock-value">₱0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-on-surface-variant">Bank balance</span>
+            <span class="font-bold text-on-surface" id="dashboard-ledger-bank">₱50,000.00</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg bg-surface-container-low/60 p-space-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-on-surface">Liabilities / Payables</span>
+            <span class="text-xs font-bold text-error" id="dashboard-ledger-liabilities">₱48,220.00</span>
+          </div>
+          <p class="text-xs leading-relaxed text-on-surface-variant">Reference balances are editable and held for this session.</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-xl bg-inverse-surface p-space-md text-inverse-on-surface">
+          <span class="text-xs font-bold uppercase tracking-wider text-primary-fixed">Store Net Equity</span>
+          <strong class="font-headline-md text-headline-md text-primary-fixed" id="dashboard-ledger-equity">₱0.00</strong>
+          <span class="text-xs text-inverse-on-surface/80">Estimated from current drawer, bank, inventory retail value, and payables.</span>
+          <button class="self-start rounded-lg bg-primary-container px-3 py-2 text-xs font-bold text-on-primary-container" id="dashboard-open-balance" type="button">Open full Balance Sheet</button>
+        </div>
+      </section>
+      <section class="flex flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface"><span class="material-symbols-outlined text-secondary">verified</span>Daily Cash Drawer Tally</h2>
+          <span class="rounded-full bg-primary-fixed px-2 py-1 text-[10px] font-bold text-on-primary-fixed-variant" id="dashboard-tally-status">Not reconciled</span>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg bg-surface-container-low p-space-sm text-xs">
+          <div class="flex justify-between gap-2"><span class="text-on-surface-variant">Physical count</span><strong class="text-on-surface" id="dashboard-tally-physical">Not entered</strong></div>
+          <div class="flex justify-between gap-2"><span class="text-on-surface-variant">Register drawer</span><strong class="text-on-surface" id="dashboard-tally-register">₱14,850.00</strong></div>
+          <div class="flex justify-between gap-2 border-t border-surface-container pt-2"><span class="text-on-surface-variant">Variance</span><strong class="text-on-surface-variant" id="dashboard-tally-variance">Not calculated</strong></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="flex h-10 items-center justify-center gap-1 rounded-lg bg-surface-container text-xs font-bold text-on-surface" id="dashboard-open-pos" type="button"><span class="material-symbols-outlined text-[17px]">point_of_sale</span>Open POS</button>
+          <button class="flex h-10 items-center justify-center gap-1 rounded-lg bg-on-surface text-xs font-bold text-surface" id="dashboard-open-inventory" type="button"><span class="material-symbols-outlined text-[17px]">inventory_2</span>Inventory</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+  <script>
+    function showToast(message, type) {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const toast = document.createElement('div');
+      toast.className = `pos-toast ${type === 'error' ? 'error' : 'success'}`;
+      toast.innerHTML = `<span class="material-symbols-outlined toast-icon">${type === 'error' ? 'error' : 'check_circle'}</span><span class="font-label-md text-label-md">${message}</span>`;
+      stack.appendChild(toast);
+      setTimeout(() => toast.remove(), 3600);
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (event.code === 'Space' && event.target.tagName !== 'INPUT') {
+        event.preventDefault();
+        executeCheckoutTransaction();
+      }
+      if (event.key === 'Escape') closeHeaderPopovers();
+    });
+
+    let activePopover;
+    function closeHeaderPopovers() {
+      if (!activePopover) return;
+      activePopover.panel.remove();
+      activePopover.button.setAttribute('aria-expanded', 'false');
+      activePopover = null;
+    }
+
+    function toggleHeaderPopover(button, title, content) {
+      if (activePopover?.button === button) {
+        closeHeaderPopovers();
+        return;
+      }
+      closeHeaderPopovers();
+      const parent = button.parentElement;
+      parent.style.position = 'relative';
+      const panel = document.createElement('section');
+      panel.className = 'header-popover';
+      panel.setAttribute('aria-label', title);
+      panel.innerHTML = `<div class="mb-3 flex items-center justify-between"><h2 class="font-headline-sm text-headline-sm">${title}</h2><button class="rounded-md px-2 py-1 text-on-surface-variant hover:bg-surface-container-low" type="button" aria-label="Close ${title}">×</button></div>${content}`;
+      parent.appendChild(panel);
+      button.setAttribute('aria-expanded', 'true');
+      activePopover = { button, panel };
+      panel.querySelector('button[aria-label^="Close"]')?.addEventListener('click', closeHeaderPopovers);
+      panel.addEventListener('click', event => event.stopPropagation());
+    }
+
+    const notificationButton = document.querySelector('header button[title="Notifications"]');
+    if (notificationButton) {
+      notificationButton.setAttribute('aria-expanded', 'false');
+      notificationButton.setAttribute('aria-haspopup', 'true');
+      notificationButton.setAttribute('aria-label', 'Notifications');
+      notificationButton.addEventListener('click', event => {
+        event.stopPropagation();
+        toggleHeaderPopover(
+          notificationButton,
+          'Notifications',
+          `<div class="space-y-3 text-sm"><p class="rounded-lg bg-error-container/50 p-3"><strong>Low stock:</strong> Roast Beef &amp; Cheddar Sub — 4 left.</p><p class="rounded-lg bg-primary-container/20 p-3"><strong>Shift:</strong> Counter 01 is online and ready.</p><button id="mark-notifications-read" class="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm font-semibold" type="button">Mark all as read</button></div>`
+        );
+        document.getElementById('mark-notifications-read')?.addEventListener('click', () => {
+          notificationButton.querySelector('span.absolute')?.classList.add('hidden');
+          closeHeaderPopovers();
+          showToast('Notifications marked as read.', 'success');
+        }, { once: true });
+      });
+    }
+
+    const cashDrawerButton = document.querySelector('header button[title="Open Cash Drawer"]');
+    if (cashDrawerButton) {
+      cashDrawerButton.setAttribute('aria-expanded', 'false');
+      cashDrawerButton.setAttribute('aria-haspopup', 'true');
+      cashDrawerButton.setAttribute('aria-label', 'Cash drawer balance and controls');
+      window.openCashDrawerPanel = () => {
+        const drawerBalance = (window.getCashDrawerBalance?.() ?? 14850)
+          .toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
+        toggleHeaderPopover(
+          cashDrawerButton,
+          'Cash drawer',
+          `<div class="space-y-3"><div class="flex justify-between text-sm"><span class="text-on-surface-variant">Current balance</span><strong>${drawerBalance}</strong></div><div class="rounded-lg bg-surface-container-low p-3 text-sm text-on-surface-variant">Morning shift · Counter 01</div><button id="drawer-open-action" class="w-full rounded-lg bg-primary-container px-3 py-2 text-sm font-bold text-on-primary-container" type="button">Open drawer</button><p class="text-xs text-on-surface-variant">Cash-drawer hardware is not connected in this preview.</p></div>`
+        );
+        document.getElementById('drawer-open-action')?.addEventListener('click', () => {
+          closeHeaderPopovers();
+          showToast('Cash drawer hardware is not connected.', 'error');
+        }, { once: true });
+      };
+      cashDrawerButton.addEventListener('click', event => {
+        event.stopPropagation();
+        window.openCashDrawerPanel();
+      });
+    }
+
+    const profileImage = document.querySelector('header img[alt="Profile"]');
+    const profileButton = profileImage?.parentElement;
+    if (profileButton) {
+      profileButton.setAttribute('role', 'button');
+      profileButton.setAttribute('tabindex', '0');
+      profileButton.setAttribute('aria-label', 'Cashier profile and sign out');
+      profileButton.setAttribute('aria-haspopup', 'true');
+      profileButton.setAttribute('aria-expanded', 'false');
+      profileButton.style.cursor = 'pointer';
+      const toggleProfile = () => {
+        profileButton.setAttribute('aria-expanded', 'false');
+        toggleHeaderPopover(
+          profileButton,
+          'Cashier account',
+          `<div class="mb-3 rounded-lg bg-surface-container-low p-3 text-sm"><strong id="account-email"></strong><p id="account-role" class="mt-1 text-on-surface-variant"></p></div><button id="sign-out-action" class="w-full rounded-lg bg-error-container px-3 py-2 text-sm font-bold text-on-error-container" type="button">Log out</button>`
+        );
+        profileButton.setAttribute('aria-expanded', 'true');
+        const accountEmail = document.getElementById('account-email');
+        const accountRole = document.getElementById('account-role');
+        const authState = window.POS_AUTH_STATE;
+        if (accountEmail) accountEmail.textContent = authState?.email || 'Signed-in user';
+        const roleLabels = { owner: 'Store Owner', manager: 'Store Manager', cashier: 'Cashier' };
+        if (accountRole) accountRole.textContent = roleLabels[authState?.role] || 'Store member';
+        document.getElementById('sign-out-action')?.addEventListener('click', async event => {
+          closeHeaderPopovers();
+          const button = event.currentTarget;
+          button.disabled = true;
+          button.textContent = 'Signing out…';
+          try {
+            await window.posSignOut();
+          } catch (error) {
+            console.error('Sign out failed.', error);
+            showToast('Sign out failed. Please try again.', 'error');
+            button.disabled = false;
+            button.textContent = 'Log out';
+          }
+        }, { once: true });
+      };
+      profileButton.addEventListener('click', event => {
+        event.stopPropagation();
+        toggleProfile();
+      });
+      profileButton.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleProfile();
+        }
+      });
+    }
+
+    document.addEventListener('click', closeHeaderPopovers);
+    const erpLabel = Array.from(document.querySelectorAll('div')).find(element => element.childElementCount === 0 && element.textContent.trim() === 'Main Counter & ERP');
+    erpLabel?.setAttribute('role', 'button');
+    erpLabel?.setAttribute('tabindex', '0');
+    erpLabel?.setAttribute('aria-label', 'Go to Main Counter ERP');
+    if (erpLabel) {
+      erpLabel.style.cursor = 'pointer';
+      erpLabel.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      erpLabel.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+  </script>
+<section class="hidden flex-col gap-space-lg" id="balance-sheet-view" aria-labelledby="balance-sheet-heading">
+  <div class="flex flex-col gap-space-md sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div class="mb-1 flex items-center gap-2 text-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[18px] text-secondary">account_balance</span>
+        <span>Store management</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface" id="balance-sheet-heading">Balance Sheet &amp; Ledger</h1>
+      <p class="mt-1 text-sm text-on-surface-variant">Assets, payables, and drawer reconciliation for this store.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button class="flex h-10 items-center gap-2 rounded-lg bg-surface-container px-3 text-sm font-semibold text-on-surface" id="balance-safe-drop-open" type="button">
+        <span class="material-symbols-outlined text-[18px]">savings</span>Safe cash drop
+      </button>
+      <button class="flex h-10 items-center gap-2 rounded-lg bg-primary-container px-3 text-sm font-bold text-on-primary-container" id="balance-edit-open" type="button">
+        <span class="material-symbols-outlined text-[18px]">edit</span>Edit ledger balances
+      </button>
+    </div>
+  </div>
+
+  <div class="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary-container/30 p-space-md text-sm text-on-surface">
+    <span class="material-symbols-outlined mt-0.5 text-primary">info</span>
+    <p><strong>Prototype ledger:</strong> copied bank/payable figures are editable sample values and reset when this page is reloaded. Inventory is estimated at POS retail price, not accounting cost; no bank, supplier, or sales system is connected.</p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Estimated assets</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-on-surface" id="balance-total-assets">₱0.00</p>
+    </article>
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total liabilities</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-error" id="balance-total-liabilities">₱0.00</p>
+    </article>
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Estimated net equity</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-primary" id="balance-net-equity">₱0.00</p>
+    </article>
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Cash on hand</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-on-surface" id="balance-cash-on-hand">₱0.00</p>
+      <p class="mt-1 text-xs text-on-surface-variant">Drawer + safe</p>
+    </article>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-space-lg xl:grid-cols-2">
+    <section class="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-sm" aria-labelledby="balance-assets-heading">
+      <div class="flex items-center justify-between border-b border-surface-container-low pb-3">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface" id="balance-assets-heading">Assets</h2>
+        <span class="text-sm font-bold text-on-surface" id="balance-assets-total">₱0.00</span>
+      </div>
+      <div class="divide-y divide-surface-container-low">
+        <div class="flex items-center justify-between gap-3 py-3"><span class="text-sm text-on-surface-variant">Cash drawer</span><strong class="text-sm text-on-surface" id="balance-drawer-value">₱0.00</strong></div>
+        <div class="flex items-center justify-between gap-3 py-3"><span class="text-sm text-on-surface-variant">Safe cash</span><strong class="text-sm text-on-surface" id="balance-safe-value">₱0.00</strong></div>
+        <div class="flex items-center justify-between gap-3 py-3"><span class="text-sm text-on-surface-variant">Bank balance</span><strong class="text-sm text-on-surface" id="balance-bank-value">₱0.00</strong></div>
+        <div class="flex items-center justify-between gap-3 py-3"><span class="text-sm text-on-surface-variant">Inventory at retail value</span><strong class="text-sm text-on-surface" id="balance-inventory-value">₱0.00</strong></div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-sm" aria-labelledby="balance-liabilities-heading">
+      <div class="flex items-center justify-between border-b border-surface-container-low pb-3">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface" id="balance-liabilities-heading">Liabilities / Payables</h2>
+        <span class="text-sm font-bold text-error" id="balance-liabilities-total">₱0.00</span>
+      </div>
+      <div class="divide-y divide-surface-container-low">
+        <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-on-surface">San Miguel / Beverage Distributors</p><p class="text-xs text-on-surface-variant">Supplier payable · sample</p></div><strong class="text-sm text-on-surface" id="balance-payable-supplier">₱0.00</strong></div>
+        <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-on-surface">Fresh Bakery Supply Co.</p><p class="text-xs text-on-surface-variant">Supplier payable · sample</p></div><strong class="text-sm text-on-surface" id="balance-payable-bakery">₱0.00</strong></div>
+        <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-on-surface">Utilities &amp; POS lease</p><p class="text-xs text-on-surface-variant">Monthly recurring · sample</p></div><strong class="text-sm text-on-surface" id="balance-payable-utilities">₱0.00</strong></div>
+      </div>
+      <div class="rounded-lg bg-surface-container-low p-space-sm text-xs text-on-surface-variant">Update these balances using supplier statements and actual bills; sample entries are not verified debts.</div>
+    </section>
+
+    <section class="flex flex-col gap-space-sm rounded-xl bg-inverse-surface p-space-md text-inverse-on-surface xl:col-span-2" aria-labelledby="balance-equity-heading">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-primary-fixed" id="balance-equity-heading">Estimated Store Net Equity</h2>
+          <p class="mt-1 text-xs text-inverse-on-surface/80">Total estimated assets − total liabilities</p>
+        </div>
+        <strong class="font-headline-lg text-headline-lg text-primary-fixed" id="balance-equity-hero">₱0.00</strong>
+      </div>
+      <p class="text-xs text-inverse-on-surface/75">This estimate uses retail inventory value and entered balances; it is not a formal accounting statement or profit calculation.</p>
+    </section>
+
+    <section class="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-sm xl:col-span-2" aria-labelledby="balance-reconciliation-heading">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface" id="balance-reconciliation-heading">Daily Cash Drawer Reconciliation</h2>
+          <p class="mt-1 text-xs text-on-surface-variant">Count the drawer cash physically; the safe is excluded.</p>
+        </div>
+        <span class="rounded-full bg-surface-container px-3 py-1 text-xs font-bold text-on-surface-variant" id="balance-reconciliation-status" aria-live="polite">Not reconciled</span>
+      </div>
+      <div class="grid grid-cols-1 gap-3 rounded-lg bg-surface-container-low p-space-md sm:grid-cols-3">
+        <div><p class="text-xs text-on-surface-variant">Expected drawer balance</p><strong class="mt-1 block text-lg text-on-surface" id="balance-reconciliation-expected">₱0.00</strong></div>
+        <div><p class="text-xs text-on-surface-variant">Physical cash count</p><strong class="mt-1 block text-lg text-on-surface" id="balance-reconciliation-physical">Not entered</strong></div>
+        <div><p class="text-xs text-on-surface-variant">Variance (physical − expected)</p><strong class="mt-1 block text-lg text-on-surface-variant" id="balance-reconciliation-variance">Not calculated</strong></div>
+      </div>
+      <form class="flex flex-col gap-3 sm:flex-row sm:items-end" id="balance-reconciliation-form">
+        <label class="flex w-full flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant sm:max-w-xs" for="balance-physical-count">Physical cash count (₱)
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-physical-count" type="number" min="0" step="0.01" required/>
+        </label>
+        <button class="h-11 rounded-lg bg-primary-container px-4 font-bold text-on-primary-container" type="submit">Reconcile drawer</button>
+      </form>
+      <p class="text-xs text-on-surface-variant" id="balance-reconciliation-message" aria-live="polite">No physical cash count has been recorded this session.</p>
+    </section>
+  </div>
+</section>
+<dialog class="w-[min(520px,calc(100vw-24px))] rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/40" id="balance-edit-dialog" aria-labelledby="balance-edit-heading">
+  <form class="flex flex-col gap-space-md p-space-lg" id="balance-edit-form">
+    <div>
+      <h2 class="font-headline-md text-headline-md" id="balance-edit-heading">Edit ledger balances</h2>
+      <p class="mt-1 text-sm text-on-surface-variant">Enter current balances. Values stay in this page session only.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant" for="balance-edit-drawer">Cash drawer (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-edit-drawer" type="number" min="0" step="0.01" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant" for="balance-edit-bank">Bank balance (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-edit-bank" type="number" min="0" step="0.01" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant" for="balance-edit-supplier">Beverage supplier payable (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-edit-supplier" type="number" min="0" step="0.01" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant" for="balance-edit-bakery">Bakery supplier payable (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-edit-bakery" type="number" min="0" step="0.01" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant sm:col-span-2" for="balance-edit-utilities">Utilities &amp; POS lease payable (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-edit-utilities" type="number" min="0" step="0.01" required/>
+      </label>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button class="rounded-lg bg-surface-container px-4 py-2 font-semibold" id="balance-edit-cancel" type="button">Cancel</button>
+      <button class="rounded-lg bg-primary-container px-4 py-2 font-bold text-on-primary-container" type="submit">Save balances</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="w-[min(420px,calc(100vw-24px))] rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/40" id="balance-safe-drop-dialog" aria-labelledby="balance-safe-drop-heading">
+  <form class="flex flex-col gap-space-md p-space-lg" id="balance-safe-drop-form">
+    <div>
+      <h2 class="font-headline-md text-headline-md" id="balance-safe-drop-heading">Move cash to safe</h2>
+      <p class="mt-1 text-sm text-on-surface-variant">This transfers cash from the drawer to safe cash; total cash on hand stays the same.</p>
+    </div>
+    <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant" for="balance-safe-drop-amount">Cash drop amount (₱)
+      <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="balance-safe-drop-amount" type="number" min="0.01" step="0.01" required/>
+    </label>
+    <p class="text-xs text-on-surface-variant">Available in drawer: <strong id="balance-safe-drop-available">₱0.00</strong></p>
+    <div class="flex justify-end gap-2">
+      <button class="rounded-lg bg-surface-container px-4 py-2 font-semibold" id="balance-safe-drop-cancel" type="button">Cancel</button>
+      <button class="rounded-lg bg-primary-container px-4 py-2 font-bold text-on-primary-container" type="submit">Record cash drop</button>
+    </div>
+  </form>
+</dialog>
+<section class="hidden flex-col gap-space-lg" id="inventory-view" aria-labelledby="inventory-heading">
+  <div class="flex flex-col gap-space-md sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div class="mb-1 flex items-center gap-2 text-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[18px] text-secondary">inventory_2</span>
+        <span>Store management</span>
+      </div>
+      <h1 class="font-headline-lg text-headline-lg text-on-surface" id="inventory-heading">Live Store Inventory</h1>
+      <p class="mt-1 text-sm text-on-surface-variant">Manage item details, prices, and shelf stock.</p>
+    </div>
+    <button class="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 font-semibold text-on-primary-container shadow-sm hover:brightness-105" id="add-inventory-item" type="button">
+      <span class="material-symbols-outlined">add_circle</span>
+      <span>Add New Item</span>
+    </button>
+  </div>
+  <div class="grid grid-cols-1 gap-space-md sm:grid-cols-3" id="inventory-summary">
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Stock Value</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-on-surface" id="inventory-value">₱0.00</p>
+    </article>
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Products</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-on-surface" id="inventory-count">0</p>
+    </article>
+    <article class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Low / Out of Stock</p>
+      <p class="mt-2 font-numeric-total text-numeric-total text-error" id="inventory-low-count">0</p>
+    </article>
+  </div>
+  <section class="overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm" aria-label="Inventory products">
+    <div class="flex flex-col gap-space-md border-b border-surface-container-low p-space-md">
+      <div class="flex flex-col gap-space-sm lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="inventory-category-filters" aria-label="Filter inventory by category"></div>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <label class="relative">
+            <span class="sr-only">Search inventory</span>
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
+            <input class="h-10 w-full rounded-lg bg-surface-container-low pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary-container sm:w-64" id="inventory-search" placeholder="Search name or SKU..." type="search"/>
+          </label>
+          <button class="flex h-10 items-center justify-center gap-1 rounded-lg bg-error-container px-3 text-sm font-semibold text-on-error-container" id="inventory-low-filter" type="button" aria-pressed="false">
+            <span class="material-symbols-outlined text-[17px]">warning</span>
+            Low stock only
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[850px] border-collapse text-left">
+        <thead>
+          <tr class="bg-surface-container-low/70 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
+            <th class="px-4 py-3">Item &amp; SKU</th>
+            <th class="px-3 py-3">Category</th>
+            <th class="px-3 py-3 text-right">Price</th>
+            <th class="px-3 py-3 text-center">Stock</th>
+            <th class="px-3 py-3">Status</th>
+            <th class="px-4 py-3 text-right">Quick Stock Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container-low text-sm" id="inventory-table-body"></tbody>
+      </table>
+    </div>
+    <footer class="flex flex-col gap-3 bg-surface-container-low/50 p-space-md text-sm sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-on-surface-variant" id="inventory-page-summary" aria-live="polite"></span>
+      <div class="flex items-center gap-2">
+        <button class="rounded-lg bg-surface-container px-3 py-2 text-on-surface disabled:opacity-40" id="inventory-prev" type="button">Previous</button>
+        <span class="min-w-20 text-center font-semibold" id="inventory-page-number" aria-live="polite"></span>
+        <button class="rounded-lg bg-surface-container px-3 py-2 text-on-surface disabled:opacity-40" id="inventory-next" type="button">Next</button>
+        <button class="ml-1 flex items-center gap-1 rounded-lg bg-surface-container px-3 py-2 text-on-surface" id="inventory-export" type="button">
+          <span class="material-symbols-outlined text-[17px]">file_download</span>CSV
+        </button>
+      </div>
+    </footer>
+  </section>
+</section>
+<dialog class="w-[min(520px,calc(100vw-24px))] rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/40" id="inventory-item-dialog" aria-labelledby="inventory-dialog-heading">
+  <form class="flex flex-col gap-space-md p-space-lg" id="inventory-item-form">
+    <div>
+      <h2 class="font-headline-md text-headline-md" id="inventory-dialog-heading">Add inventory item</h2>
+      <p class="mt-1 text-sm text-on-surface-variant">Add a product to the inventory and POS catalog.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Item name
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-name" maxlength="100" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">SKU
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-sku" maxlength="40" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Category
+        <select class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-category" required></select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Unit
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-unit" placeholder="Bottle, pack, piece..." maxlength="30" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Selling price per unit (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-price" type="number" min="0.01" step="0.01" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Opening stock (individual units)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-stock" type="number" min="0" step="1" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Total cost paid for opening stock (₱)
+        <input class="h-10 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="new-item-purchase-cost" type="number" min="0" step="0.01"/>
+      </label>
+    </div>
+    <p class="text-xs text-on-surface-variant">Enter the total for all opening units. Example: 8 bottles cost ₱200, so cost is ₱25 per bottle.</p>
+    <div class="flex justify-end gap-2">
+      <button class="rounded-lg bg-surface-container px-4 py-2 font-semibold" id="cancel-inventory-item" type="button">Cancel</button>
+      <button class="rounded-lg bg-primary-container px-4 py-2 font-bold text-on-primary-container" type="submit">Add item</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="w-[min(520px,calc(100vw-24px))] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl bg-surface-container-lowest p-0 text-on-surface shadow-2xl backdrop:bg-on-surface/40" id="inventory-price-dialog" aria-labelledby="inventory-price-heading">
+  <form class="flex flex-col gap-space-md p-space-lg" id="inventory-price-form">
+    <div>
+      <h2 class="font-headline-md text-headline-md" id="inventory-price-heading">Edit price or record purchase</h2>
+      <p class="mt-1 text-sm font-semibold text-on-surface" id="inventory-price-item-name"></p>
+      <p class="mt-1 text-xs text-on-surface-variant">Set units received to 0 to change the selling price without changing stock.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Selling price per unit (₱)
+        <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="edit-item-price" type="number" min="0.01" step="0.01" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant">Units received (<span id="edit-item-unit-label">units</span>)
+        <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="edit-item-purchase-quantity" type="number" min="0" step="1" value="0" required/>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-bold uppercase text-on-surface-variant sm:col-span-2">Total cost paid for these units (₱)
+        <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal normal-case text-on-surface outline-none focus:ring-2 focus:ring-primary-container" id="edit-item-purchase-cost" type="number" min="0" step="0.01"/>
+      </label>
+    </div>
+    <p class="rounded-lg bg-surface-container-low p-3 text-sm font-semibold text-on-surface-variant" id="edit-item-cost-preview" aria-live="polite">Enter a purchase quantity and total cost to calculate unit cost and gross margin.</p>
+    <div class="flex justify-end gap-2">
+      <button class="rounded-lg bg-surface-container px-4 py-2 font-semibold" id="cancel-inventory-price" type="button">Cancel</button>
+      <button class="rounded-lg bg-primary-container px-4 py-2 font-bold text-on-primary-container" type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    let inventoryPageSize = window.innerWidth <= 640 ? 4 : 7;
+    let inventoryPage = 1;
+    let selectedInventoryCategory = 'all';
+    let lowStockOnly = false;
+    const dashboardPageSize = 7;
+    let dashboardPage = 1;
+    let dashboardCategory = 'all';
+    let dashboardLowOnly = false;
+    const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
+    const balanceState = {
+      drawerCents: 1485000,
+      safeCents: 0,
+      bankCents: 5000000,
+      payablesCents: {
+        supplier: 2250000,
+        bakery: 1432000,
+        utilities: 1140000
+      },
+      physicalCountCents: null
+    };
+    const inventoryBody = document.getElementById('inventory-table-body');
+    const inventorySearch = document.getElementById('inventory-search');
+    const dashboardBody = document.getElementById('dashboard-inventory-body');
+    const dashboardSearch = document.getElementById('dashboard-inventory-search');
+    const inventoryDialog = document.getElementById('inventory-item-dialog');
+    const inventoryForm = document.getElementById('inventory-item-form');
+    const inventoryPriceDialog = document.getElementById('inventory-price-dialog');
+    const inventoryPriceForm = document.getElementById('inventory-price-form');
+    let editingInventoryItem = null;
+    const categoryFilters = document.getElementById('inventory-category-filters');
+    const categorySelect = document.getElementById('new-item-category');
+    const balanceEditDialog = document.getElementById('balance-edit-dialog');
+    const balanceEditForm = document.getElementById('balance-edit-form');
+    const balanceSafeDropDialog = document.getElementById('balance-safe-drop-dialog');
+    const balanceSafeDropForm = document.getElementById('balance-safe-drop-form');
+
+    window.addEventListener('resize', () => {
+      const nextPageSize = window.innerWidth <= 640 ? 4 : 7;
+      if (nextPageSize === inventoryPageSize) return;
+      inventoryPageSize = nextPageSize;
+      inventoryPage = 1;
+      renderInventory();
+    });
+
+    function moneyFromCents(cents) {
+      return money.format(cents / 100);
+    }
+
+    function centsFromInput(input) {
+      const amount = Number(input.value);
+      if (!input.value.trim() || !Number.isFinite(amount) || amount < 0) return null;
+      const cents = Math.round((amount + Number.EPSILON) * 100);
+      return Number.isSafeInteger(cents) ? cents : null;
+    }
+
+    function inventoryRetailValueCents() {
+      return inventoryItems.reduce((sum, item) => sum + Math.round((item.price + Number.EPSILON) * 100) * item.stock, 0);
+    }
+
+    function renderBalanceSheet() {
+      const inventoryCents = inventoryRetailValueCents();
+      const liabilitiesCents = Object.values(balanceState.payablesCents).reduce((sum, amount) => sum + amount, 0);
+      const assetsCents = balanceState.drawerCents + balanceState.safeCents + balanceState.bankCents + inventoryCents;
+      const cashOnHandCents = balanceState.drawerCents + balanceState.safeCents;
+      const equityCents = assetsCents - liabilitiesCents;
+      const values = {
+        'balance-total-assets': assetsCents,
+        'balance-assets-total': assetsCents,
+        'balance-total-liabilities': liabilitiesCents,
+        'balance-liabilities-total': liabilitiesCents,
+        'balance-net-equity': equityCents,
+        'balance-equity-hero': equityCents,
+        'balance-cash-on-hand': cashOnHandCents,
+        'balance-drawer-value': balanceState.drawerCents,
+        'balance-safe-value': balanceState.safeCents,
+        'balance-bank-value': balanceState.bankCents,
+        'balance-inventory-value': inventoryCents,
+        'balance-payable-supplier': balanceState.payablesCents.supplier,
+        'balance-payable-bakery': balanceState.payablesCents.bakery,
+        'balance-payable-utilities': balanceState.payablesCents.utilities,
+        'dashboard-ledger-drawer': balanceState.drawerCents,
+        'dashboard-ledger-safe': balanceState.safeCents,
+        'dashboard-ledger-bank': balanceState.bankCents,
+        'dashboard-ledger-liabilities': liabilitiesCents,
+        'dashboard-ledger-equity': equityCents,
+        'balance-reconciliation-expected': balanceState.drawerCents,
+        'dashboard-tally-register': balanceState.drawerCents
+      };
+      Object.entries(values).forEach(([id, cents]) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = moneyFromCents(cents);
+      });
+
+      const headerCashLabel = Array.from(document.querySelectorAll('header div.text-right'))
+        .find(element => element.firstElementChild?.textContent.trim() === 'Cash Drawer');
+      if (headerCashLabel?.lastElementChild) headerCashLabel.lastElementChild.textContent = moneyFromCents(balanceState.drawerCents);
+      const liveDrawerLabel = Array.from(document.querySelectorAll('#pos-view span'))
+        .find(element => element.textContent.trim() === 'Live Drawer');
+      const liveDrawerValue = liveDrawerLabel?.parentElement?.querySelector('span:last-child');
+      if (liveDrawerValue) liveDrawerValue.textContent = moneyFromCents(balanceState.drawerCents);
+
+      const physical = balanceState.physicalCountCents;
+      const physicalText = physical === null ? 'Not entered' : moneyFromCents(physical);
+      const physicalElement = document.getElementById('balance-reconciliation-physical');
+      if (physicalElement) physicalElement.textContent = physicalText;
+      const dashboardPhysical = document.getElementById('dashboard-tally-physical');
+      if (dashboardPhysical) dashboardPhysical.textContent = physicalText;
+      const varianceElement = document.getElementById('balance-reconciliation-variance');
+      const dashboardVariance = document.getElementById('dashboard-tally-variance');
+      const status = document.getElementById('balance-reconciliation-status');
+      const dashboardStatus = document.getElementById('dashboard-tally-status');
+      const message = document.getElementById('balance-reconciliation-message');
+      if (physical === null) {
+        if (varianceElement) varianceElement.textContent = 'Not calculated';
+        if (dashboardVariance) dashboardVariance.textContent = 'Not calculated';
+        if (status) status.textContent = 'Not reconciled';
+        if (dashboardStatus) dashboardStatus.textContent = 'Not reconciled';
+        if (status) status.className = 'rounded-full bg-surface-container px-3 py-1 text-xs font-bold text-on-surface-variant';
+        if (dashboardStatus) dashboardStatus.className = 'rounded-full bg-surface-container px-2 py-1 text-[10px] font-bold text-on-surface-variant';
+        if (message) message.textContent = 'No physical cash count has been recorded this session.';
+      } else {
+        const variance = physical - balanceState.drawerCents;
+        const varianceText = variance === 0
+          ? moneyFromCents(0)
+          : `${variance > 0 ? '+' : '−'}${moneyFromCents(Math.abs(variance))}`;
+        const result = variance === 0 ? 'Balanced' : variance > 0 ? `Over by ${moneyFromCents(variance)}` : `Short by ${moneyFromCents(Math.abs(variance))}`;
+        if (varianceElement) varianceElement.textContent = varianceText;
+        if (dashboardVariance) dashboardVariance.textContent = varianceText;
+        if (status) status.textContent = result;
+        if (dashboardStatus) dashboardStatus.textContent = result;
+        const statusColors = variance === 0
+          ? ['bg-secondary-container', 'text-on-secondary-container']
+          : ['bg-error-container', 'text-on-error-container'];
+        if (status) status.className = `rounded-full px-3 py-1 text-xs font-bold ${statusColors.join(' ')}`;
+        if (dashboardStatus) dashboardStatus.className = `rounded-full px-2 py-1 text-[10px] font-bold ${statusColors.join(' ')}`;
+        if (message) message.textContent = variance === 0
+          ? 'Physical drawer count matches the expected register balance.'
+          : `Physical count differs from the register by ${moneyFromCents(Math.abs(variance))}.`;
+      }
+
+      const safeDropAvailable = document.getElementById('balance-safe-drop-available');
+      const safeDropAmount = document.getElementById('balance-safe-drop-amount');
+      if (safeDropAvailable) safeDropAvailable.textContent = moneyFromCents(balanceState.drawerCents);
+      if (safeDropAmount) safeDropAmount.max = (balanceState.drawerCents / 100).toFixed(2);
+      window.getCashDrawerBalance = () => balanceState.drawerCents / 100;
+    }
+
+    function openBalanceEditDialog() {
+      document.getElementById('balance-edit-drawer').value = (balanceState.drawerCents / 100).toFixed(2);
+      document.getElementById('balance-edit-bank').value = (balanceState.bankCents / 100).toFixed(2);
+      document.getElementById('balance-edit-supplier').value = (balanceState.payablesCents.supplier / 100).toFixed(2);
+      document.getElementById('balance-edit-bakery').value = (balanceState.payablesCents.bakery / 100).toFixed(2);
+      document.getElementById('balance-edit-utilities').value = (balanceState.payablesCents.utilities / 100).toFixed(2);
+      balanceEditDialog.showModal();
+    }
+
+    function categoryLabel(value) {
+      return inventoryCategories.find(category => category.value === value)?.label || value;
+    }
+
+    function updateInventoryPricePreview() {
+      if (!editingInventoryItem) return;
+      const priceCents = centsFromInput(document.getElementById('edit-item-price'));
+      const quantity = Number(document.getElementById('edit-item-purchase-quantity').value);
+      const costInput = document.getElementById('edit-item-purchase-cost');
+      const purchaseCostCents = centsFromInput(costInput);
+      const preview = document.getElementById('edit-item-cost-preview');
+      if (!preview) return;
+
+      if (Number.isSafeInteger(quantity) && quantity === 0) {
+        if (Number.isSafeInteger(editingInventoryItem.unitCostCents) && priceCents !== null) {
+          const marginCents = priceCents - editingInventoryItem.unitCostCents;
+          preview.textContent = `Current cost: ${moneyFromCents(editingInventoryItem.unitCostCents)} per ${editingInventoryItem.unit}. Gross margin: ${moneyFromCents(marginCents)} per ${editingInventoryItem.unit}. No stock will be added.`;
+        } else {
+          preview.textContent = 'No stock will be added. Enter a purchase quantity and total cost to calculate unit cost.';
+        }
+        return;
+      }
+
+      if (!Number.isSafeInteger(quantity) || quantity < 1 || purchaseCostCents === null || priceCents === null) {
+        preview.textContent = 'Enter a whole purchase quantity, its total cost, and a selling price to calculate unit cost and gross margin.';
+        return;
+      }
+      const unitCostCents = Math.round(purchaseCostCents / quantity);
+      preview.textContent = `${quantity} ${editingInventoryItem.unit} for ${moneyFromCents(purchaseCostCents)} = ${moneyFromCents(unitCostCents)} cost per ${editingInventoryItem.unit}. Gross margin: ${moneyFromCents(priceCents - unitCostCents)} per ${editingInventoryItem.unit}, before other expenses.`;
+    }
+
+    function openInventoryPriceDialog(item) {
+      editingInventoryItem = item;
+      document.getElementById('inventory-price-item-name').textContent = `${item.name} · ${item.sku}`;
+      document.getElementById('edit-item-unit-label').textContent = item.unit;
+      document.getElementById('edit-item-price').value = item.price.toFixed(2);
+      document.getElementById('edit-item-purchase-quantity').value = '0';
+      document.getElementById('edit-item-purchase-cost').value = '';
+      updateInventoryPricePreview();
+      inventoryPriceDialog.showModal();
+    }
+
+    function showWorkspaceView(view) {
+      const showingInventory = view === 'inventory';
+      const showingDashboard = view === 'dashboard';
+      const showingBalance = view === 'balance';
+      const showingPos = !showingInventory && !showingDashboard && !showingBalance;
+      const posView = document.getElementById('pos-view');
+      const inventoryView = document.getElementById('inventory-view');
+      const dashboardView = document.getElementById('dashboard-view');
+      const balanceView = document.getElementById('balance-sheet-view');
+      posView?.classList.toggle('hidden', !showingPos);
+      inventoryView?.classList.toggle('hidden', !showingInventory);
+      inventoryView?.classList.toggle('flex', showingInventory);
+      dashboardView?.classList.toggle('hidden', !showingDashboard);
+      dashboardView?.classList.toggle('flex', showingDashboard);
+      balanceView?.classList.toggle('hidden', !showingBalance);
+      balanceView?.classList.toggle('flex', showingBalance);
+      document.getElementById('product-search')?.parentElement?.parentElement?.classList.toggle('hidden', !showingPos);
+      const activePath = showingDashboard
+        ? 'dashboard-overview'
+        : showingInventory
+          ? 'inventory-foods-drinks'
+          : showingBalance
+            ? 'balance-sheet'
+            : 'sales-stock-entry';
+      document.querySelectorAll('nav a[data-path]').forEach(link => {
+        const active = link.dataset.path === activePath;
+        link.classList.toggle('bg-primary-container', active);
+        link.classList.toggle('text-on-primary-container', active);
+        link.classList.toggle('font-headline-sm', active);
+        link.classList.toggle('shadow-sm', active);
+        link.classList.toggle('text-on-surface-variant', !active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      const fragment = showingDashboard
+        ? '#dashboard-view'
+        : showingInventory
+          ? '#inventory-view'
+          : showingBalance
+            ? '#balance-sheet-view'
+            : '#pos-workspace';
+      history.replaceState(null, '', fragment);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.showWorkspaceView = showWorkspaceView;
+
+    function getFilteredItems() {
+      const query = inventorySearch.value.trim().toLowerCase();
+      return inventoryItems.filter(item => {
+        const categoryMatches = selectedInventoryCategory === 'all' || item.category === selectedInventoryCategory;
+        const searchMatches = !query || `${item.name} ${item.sku}`.toLowerCase().includes(query);
+        const stockMatches = !lowStockOnly || item.stock <= 10;
+        return categoryMatches && searchMatches && stockMatches;
+      });
+    }
+
+    function renderCategoryFilters() {
+      categoryFilters.replaceChildren();
+      const categories = [{ value: 'all', label: 'All Items' }, ...inventoryCategories];
+      categories.forEach(category => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = category.label;
+        button.className = category.value === selectedInventoryCategory
+          ? 'shrink-0 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-on-primary transition-colors'
+          : 'shrink-0 rounded-full bg-surface-container-low px-3 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container';
+        button.setAttribute('aria-pressed', String(category.value === selectedInventoryCategory));
+        button.addEventListener('click', () => {
+          selectedInventoryCategory = category.value;
+          inventoryPage = 1;
+          renderCategoryFilters();
+          renderInventory();
+        });
+        categoryFilters.appendChild(button);
+      });
+    }
+
+    function createInventoryRow(item) {
+      const row = document.createElement('tr');
+      row.className = 'hover:bg-surface-container-low/60';
+      const nameCell = document.createElement('td');
+      nameCell.className = 'px-4 py-3';
+      nameCell.dataset.label = 'Item';
+      const name = document.createElement('span');
+      name.className = 'block font-semibold text-on-surface';
+      name.textContent = item.name;
+      const sku = document.createElement('span');
+      sku.className = 'mt-1 block font-mono text-xs text-on-surface-variant';
+      sku.textContent = item.sku;
+      nameCell.append(name, sku);
+
+      const categoryCell = document.createElement('td');
+      categoryCell.className = 'px-3 py-3 text-on-surface-variant';
+      categoryCell.dataset.label = 'Category';
+      categoryCell.textContent = categoryLabel(item.category);
+      const priceCell = document.createElement('td');
+      priceCell.className = 'px-3 py-3 text-right';
+      priceCell.dataset.label = 'Price / unit cost';
+      const retailPrice = document.createElement('span');
+      retailPrice.className = 'block font-semibold text-on-surface';
+      retailPrice.textContent = money.format(item.price);
+      const unitCost = document.createElement('span');
+      unitCost.className = 'mt-1 block text-xs text-on-surface-variant';
+      unitCost.textContent = Number.isSafeInteger(item.unitCostCents)
+        ? `Cost ${moneyFromCents(item.unitCostCents)} · Margin ${moneyFromCents(Math.round(item.price * 100) - item.unitCostCents)}`
+        : 'Unit cost not set';
+      priceCell.append(retailPrice, unitCost);
+      const stockCell = document.createElement('td');
+      stockCell.className = 'px-3 py-3 text-center font-bold';
+      stockCell.dataset.label = 'Stock';
+      stockCell.textContent = `${item.stock} ${item.unit}`;
+      const statusCell = document.createElement('td');
+      statusCell.className = 'px-3 py-3';
+      statusCell.dataset.label = 'Status';
+      const status = document.createElement('span');
+      status.className = item.stock === 0
+        ? 'rounded-full bg-error-container px-2.5 py-1 text-xs font-bold text-on-error-container'
+        : item.stock <= 10
+          ? 'rounded-full bg-primary-fixed px-2.5 py-1 text-xs font-bold text-on-primary-fixed-variant'
+          : 'rounded-full bg-secondary-container px-2.5 py-1 text-xs font-bold text-on-secondary-container';
+      status.textContent = item.stock === 0 ? 'Out of stock' : item.stock <= 10 ? 'Low stock' : 'In stock';
+      statusCell.appendChild(status);
+
+      const actionCell = document.createElement('td');
+      actionCell.className = 'px-4 py-3';
+      actionCell.dataset.label = 'Stock actions';
+      const actions = document.createElement('div');
+      actions.className = 'flex flex-wrap justify-end gap-1.5';
+      [
+        { action: 'edit-price', label: 'Price', title: 'Edit selling price or record purchase', className: 'bg-surface-container text-on-surface' },
+        { action: 'decrease', label: '−', title: 'Remove one unit', className: 'bg-surface-container text-on-surface' },
+        { action: 'increase', label: '+', title: 'Add one unit', className: 'bg-surface-container text-on-surface' },
+        { action: 'restock', label: 'Restock +12', title: 'Add twelve units', className: 'bg-primary-container text-on-primary-container' }
+      ].forEach(control => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.action = control.action;
+        button.dataset.sku = item.sku;
+        button.title = control.title;
+        button.className = `rounded-lg px-2.5 py-1.5 text-xs font-bold ${control.className}`;
+        button.textContent = control.label;
+        actions.appendChild(button);
+      });
+      actionCell.appendChild(actions);
+      row.append(nameCell, categoryCell, priceCell, stockCell, statusCell, actionCell);
+      return row;
+    }
+
+    function renderInventory() {
+      const filtered = getFilteredItems();
+      const pageCount = Math.max(1, Math.ceil(filtered.length / inventoryPageSize));
+      inventoryPage = Math.min(inventoryPage, pageCount);
+      const start = (inventoryPage - 1) * inventoryPageSize;
+      const pageItems = filtered.slice(start, start + inventoryPageSize);
+      inventoryBody.replaceChildren();
+
+      if (pageItems.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.className = 'px-4 py-10 text-center text-on-surface-variant';
+        cell.textContent = 'No inventory items match these filters.';
+        row.appendChild(cell);
+        inventoryBody.appendChild(row);
+      } else {
+        pageItems.forEach(item => inventoryBody.appendChild(createInventoryRow(item)));
+      }
+
+      const totalValue = inventoryItems.reduce((sum, item) => sum + item.price * item.stock, 0);
+      document.getElementById('inventory-value').textContent = money.format(totalValue);
+      document.getElementById('inventory-count').textContent = String(inventoryItems.length);
+      document.getElementById('inventory-low-count').textContent = String(inventoryItems.filter(item => item.stock <= 10).length);
+      document.getElementById('inventory-page-summary').textContent = filtered.length
+        ? `Showing ${start + 1}–${Math.min(start + inventoryPageSize, filtered.length)} of ${filtered.length} items`
+        : 'Showing 0 items';
+      document.getElementById('inventory-page-number').textContent = `Page ${inventoryPage} of ${pageCount}`;
+      document.getElementById('inventory-prev').disabled = inventoryPage <= 1;
+      document.getElementById('inventory-next').disabled = inventoryPage >= pageCount;
+      renderDashboardInventory();
+      renderBalanceSheet();
+    }
+
+    function renderDashboardCategoryFilters() {
+      const container = document.getElementById('dashboard-category-filters');
+      container.replaceChildren();
+      [{ value: 'all', label: 'All Items' }, ...inventoryCategories].forEach(category => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = category.label;
+        button.className = category.value === dashboardCategory
+          ? 'shrink-0 rounded-lg bg-primary-container px-3 py-1.5 text-xs font-bold text-on-primary-container shadow-sm'
+          : 'shrink-0 rounded-lg bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:bg-surface-container';
+        button.setAttribute('aria-pressed', String(category.value === dashboardCategory));
+        button.addEventListener('click', () => {
+          dashboardCategory = category.value;
+          dashboardPage = 1;
+          renderDashboardCategoryFilters();
+          renderDashboardInventory();
+        });
+        container.appendChild(button);
+      });
+    }
+
+    function renderDashboardInventory() {
+      if (!dashboardBody) return;
+      const query = dashboardSearch.value.trim().toLowerCase();
+      const filtered = inventoryItems.filter(item => {
+        const categoryMatches = dashboardCategory === 'all' || item.category === dashboardCategory;
+        const searchMatches = !query || `${item.name} ${item.sku}`.toLowerCase().includes(query);
+        const stockMatches = !dashboardLowOnly || item.stock <= 10;
+        return categoryMatches && searchMatches && stockMatches;
+      });
+      const pageCount = Math.max(1, Math.ceil(filtered.length / dashboardPageSize));
+      dashboardPage = Math.min(dashboardPage, pageCount);
+      const start = (dashboardPage - 1) * dashboardPageSize;
+      const pageItems = filtered.slice(start, start + dashboardPageSize);
+      dashboardBody.replaceChildren();
+      if (pageItems.length) {
+        pageItems.forEach(item => dashboardBody.appendChild(createInventoryRow(item)));
+      } else {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.className = 'px-4 py-10 text-center text-on-surface-variant';
+        cell.textContent = 'No inventory items match these filters.';
+        row.appendChild(cell);
+        dashboardBody.appendChild(row);
+      }
+
+      const stockValue = inventoryItems.reduce((sum, item) => sum + item.price * item.stock, 0);
+      const lowCount = inventoryItems.filter(item => item.stock <= 10).length;
+      document.getElementById('dashboard-stock-value').textContent = money.format(stockValue);
+      document.getElementById('dashboard-ledger-stock-value').textContent = money.format(stockValue);
+      document.getElementById('dashboard-product-count').textContent = String(inventoryItems.length);
+      document.getElementById('dashboard-low-count').textContent = String(lowCount);
+      document.getElementById('dashboard-restock-count').textContent = String(restockRequests.length);
+      document.getElementById('dashboard-page-summary').textContent = filtered.length
+        ? `Showing ${start + 1}–${Math.min(start + dashboardPageSize, filtered.length)} of ${filtered.length} items`
+        : 'Showing 0 items';
+      document.getElementById('dashboard-page-number').textContent = `Page ${dashboardPage} of ${pageCount}`;
+      document.getElementById('dashboard-prev').disabled = dashboardPage <= 1;
+      document.getElementById('dashboard-next').disabled = dashboardPage >= pageCount;
+    }
+
+    function syncPosStock(item) {
+      const tile = document.querySelector(`#product-grid > [data-sku="${CSS.escape(item.sku)}"], #product-grid > [onclick*="${item.sku}"]`);
+      if (!tile) return;
+      const stockBadge = tile.querySelector('.item-stock, span.absolute.bottom-2');
+      if (stockBadge) stockBadge.textContent = item.stock <= 10 ? `${item.stock} left (Low)` : `${item.stock} in stock`;
+    }
+
+    function syncPosProduct(item) {
+      const tile = document.querySelector(`#product-grid > [data-sku="${CSS.escape(item.sku)}"], #product-grid > [onclick*="${item.sku}"]`);
+      if (!tile) return;
+      const price = tile.querySelector('.font-headline-md');
+      if (price) price.textContent = money.format(item.price);
+      tile.dataset.sku = item.sku;
+      tile.setAttribute('aria-label', `Add ${item.name}, ${item.unit}, ${money.format(item.price)}`);
+      if (tile.hasAttribute('onclick')) {
+        tile.removeAttribute('onclick');
+        tile.onclick = () => addCartItem(item.sku, item.name, item.price);
+      }
+    }
+
+    function handleInventoryAction(event) {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const item = inventoryItems.find(candidate => candidate.sku === button.dataset.sku);
+      if (!item) return;
+      if (button.dataset.action === 'edit-price') {
+        openInventoryPriceDialog(item);
+        return;
+      }
+      if (button.dataset.action === 'decrease' && item.stock === 0) {
+        showToast('Stock cannot go below zero.', 'error');
+        return;
+      }
+      item.stock += button.dataset.action === 'decrease' ? -1 : button.dataset.action === 'restock' ? 12 : 1;
+      syncPosStock(item);
+      renderInventory();
+    }
+
+    [inventoryBody, dashboardBody].forEach(body => body.addEventListener('click', handleInventoryAction));
+
+    inventorySearch.addEventListener('input', () => {
+      inventoryPage = 1;
+      renderInventory();
+    });
+    document.getElementById('inventory-low-filter').addEventListener('click', event => {
+      lowStockOnly = !lowStockOnly;
+      event.currentTarget.setAttribute('aria-pressed', String(lowStockOnly));
+      event.currentTarget.classList.toggle('ring-2', lowStockOnly);
+      event.currentTarget.classList.toggle('ring-error', lowStockOnly);
+      inventoryPage = 1;
+      renderInventory();
+    });
+    document.getElementById('inventory-prev').addEventListener('click', () => {
+      inventoryPage -= 1;
+      renderInventory();
+    });
+    document.getElementById('inventory-next').addEventListener('click', () => {
+      inventoryPage += 1;
+      renderInventory();
+    });
+    dashboardSearch.addEventListener('input', () => {
+      dashboardPage = 1;
+      renderDashboardInventory();
+    });
+    document.getElementById('dashboard-low-filter').addEventListener('click', event => {
+      dashboardLowOnly = !dashboardLowOnly;
+      event.currentTarget.setAttribute('aria-pressed', String(dashboardLowOnly));
+      event.currentTarget.classList.toggle('ring-2', dashboardLowOnly);
+      event.currentTarget.classList.toggle('ring-error', dashboardLowOnly);
+      dashboardPage = 1;
+      renderDashboardInventory();
+    });
+    document.getElementById('dashboard-prev').addEventListener('click', () => {
+      dashboardPage -= 1;
+      renderDashboardInventory();
+    });
+    document.getElementById('dashboard-next').addEventListener('click', () => {
+      dashboardPage += 1;
+      renderDashboardInventory();
+    });
+
+    document.getElementById('add-inventory-item').addEventListener('click', () => inventoryDialog.showModal());
+    document.getElementById('dashboard-add-item').addEventListener('click', () => inventoryDialog.showModal());
+    document.getElementById('cancel-inventory-item').addEventListener('click', () => inventoryDialog.close());
+    document.getElementById('cancel-inventory-price').addEventListener('click', () => inventoryPriceDialog.close());
+    inventoryPriceDialog.addEventListener('close', () => { editingInventoryItem = null; });
+    ['edit-item-price', 'edit-item-purchase-quantity', 'edit-item-purchase-cost'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateInventoryPricePreview);
+    });
+    inventoryPriceForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!editingInventoryItem) {
+        showToast('Select an inventory item before editing its price.', 'error');
+        return;
+      }
+
+      const priceCents = centsFromInput(document.getElementById('edit-item-price'));
+      const quantityInput = document.getElementById('edit-item-purchase-quantity');
+      const purchaseCostInput = document.getElementById('edit-item-purchase-cost');
+      const quantity = Number(quantityInput.value);
+      const purchaseCostCents = centsFromInput(purchaseCostInput);
+      if (priceCents === null || priceCents <= 0 || !Number.isSafeInteger(quantity) || quantity < 0) {
+        showToast('Enter a valid selling price and whole-number purchase quantity.', 'error');
+        return;
+      }
+      if (quantity > 0 && purchaseCostCents === null) {
+        showToast('Enter the total cost paid for the units received.', 'error');
+        purchaseCostInput.focus();
+        return;
+      }
+      if (quantity === 0 && purchaseCostInput.value.trim()) {
+        showToast('Enter units received or clear the purchase cost.', 'error');
+        quantityInput.focus();
+        return;
+      }
+      if (quantity > Number.MAX_SAFE_INTEGER - editingInventoryItem.stock) {
+        showToast('This purchase exceeds the supported stock quantity.', 'error');
+        return;
+      }
+
+      const item = editingInventoryItem;
+      item.price = priceCents / 100;
+      if (quantity > 0) {
+        item.stock += quantity;
+        item.unitCostCents = Math.round(purchaseCostCents / quantity);
+      }
+      const sampleProduct = sampleProducts.find(product => product.sku === item.sku);
+      if (sampleProduct) {
+        sampleProduct.price = item.price;
+        sampleProduct.stock = item.stock;
+        sampleProduct.unitCostCents = item.unitCostCents;
+      }
+      const cartItem = cart.find(cartEntry => cartEntry.sku === item.sku);
+      if (cartItem) {
+        cartItem.price = item.price;
+        renderCart();
+      }
+      syncPosProduct(item);
+      syncPosStock(item);
+      inventoryPriceDialog.close();
+      editingInventoryItem = null;
+      renderInventory();
+      showToast(quantity > 0
+        ? `${quantity} units added. Purchase cost and selling price updated.`
+        : 'Selling price updated.', 'success');
+    });
+    document.getElementById('dashboard-export').addEventListener('click', () => document.getElementById('inventory-export').click());
+    document.getElementById('dashboard-review-low').addEventListener('click', () => {
+      dashboardLowOnly = true;
+      const filter = document.getElementById('dashboard-low-filter');
+      filter.setAttribute('aria-pressed', 'true');
+      filter.classList.add('ring-2', 'ring-error');
+      dashboardPage = 1;
+      renderDashboardInventory();
+      document.getElementById('dashboard-inventory-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('dashboard-open-pos').addEventListener('click', () => showWorkspaceView('pos'));
+    document.getElementById('dashboard-open-inventory').addEventListener('click', () => showWorkspaceView('inventory'));
+    document.getElementById('dashboard-open-balance').addEventListener('click', () => showWorkspaceView('balance'));
+    document.querySelector('nav a[data-path="dashboard-overview"]').addEventListener('click', event => {
+      event.preventDefault();
+      showWorkspaceView('dashboard');
+    });
+    document.querySelector('nav a[data-path="balance-sheet"]').addEventListener('click', event => {
+      event.preventDefault();
+      showWorkspaceView('balance');
+    });
+
+    document.getElementById('balance-edit-open').addEventListener('click', openBalanceEditDialog);
+    document.getElementById('balance-edit-cancel').addEventListener('click', () => balanceEditDialog.close());
+    balanceEditForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const drawer = centsFromInput(document.getElementById('balance-edit-drawer'));
+      const bank = centsFromInput(document.getElementById('balance-edit-bank'));
+      const supplier = centsFromInput(document.getElementById('balance-edit-supplier'));
+      const bakery = centsFromInput(document.getElementById('balance-edit-bakery'));
+      const utilities = centsFromInput(document.getElementById('balance-edit-utilities'));
+      if ([drawer, bank, supplier, bakery, utilities].some(value => value === null)) {
+        showToast('Enter valid non-negative balances with no more than two decimal places.', 'error');
+        return;
+      }
+      balanceState.drawerCents = drawer;
+      balanceState.bankCents = bank;
+      balanceState.payablesCents = { supplier, bakery, utilities };
+      balanceState.physicalCountCents = null;
+      document.getElementById('balance-reconciliation-form').reset();
+      renderBalanceSheet();
+      balanceEditDialog.close();
+      showToast('Ledger balances updated for this session.', 'success');
+    });
+
+    document.getElementById('balance-safe-drop-open').addEventListener('click', () => {
+      renderBalanceSheet();
+      balanceSafeDropDialog.showModal();
+      document.getElementById('balance-safe-drop-amount').focus();
+    });
+    document.getElementById('balance-safe-drop-cancel').addEventListener('click', () => balanceSafeDropDialog.close());
+    balanceSafeDropForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const amount = centsFromInput(document.getElementById('balance-safe-drop-amount'));
+      if (amount === null || amount <= 0) {
+        showToast('Enter a cash drop greater than zero.', 'error');
+        return;
+      }
+      if (amount > balanceState.drawerCents) {
+        showToast('Cash drop cannot exceed the current drawer balance.', 'error');
+        return;
+      }
+      balanceState.drawerCents -= amount;
+      balanceState.safeCents += amount;
+      balanceState.physicalCountCents = null;
+      document.getElementById('balance-reconciliation-form').reset();
+      balanceSafeDropForm.reset();
+      renderBalanceSheet();
+      balanceSafeDropDialog.close();
+      showToast(`Moved ${moneyFromCents(amount)} from drawer to safe cash.`, 'success');
+    });
+
+    document.getElementById('balance-reconciliation-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const count = centsFromInput(document.getElementById('balance-physical-count'));
+      if (count === null) {
+        showToast('Enter a valid non-negative physical cash count.', 'error');
+        return;
+      }
+      balanceState.physicalCountCents = count;
+      renderBalanceSheet();
+      showToast('Drawer cash count recorded.', 'success');
+    });
+    window.addEventListener('restock-requests-updated', renderDashboardInventory);
+    categorySelect.replaceChildren();
+    inventoryCategories.forEach(category => {
+      const option = document.createElement('option');
+      option.value = category.value;
+      option.textContent = category.label;
+      categorySelect.appendChild(option);
+    });
+    inventoryForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = document.getElementById('new-item-name').value.trim();
+      const sku = document.getElementById('new-item-sku').value.trim().toUpperCase();
+      const category = categorySelect.value;
+      const unit = document.getElementById('new-item-unit').value.trim();
+      const priceCents = centsFromInput(document.getElementById('new-item-price'));
+      const stock = Number(document.getElementById('new-item-stock').value);
+      const purchaseCostInput = document.getElementById('new-item-purchase-cost');
+      const purchaseCostCents = centsFromInput(purchaseCostInput);
+      if (!name || !sku || !unit || !inventoryCategories.some(item => item.value === category)
+        || priceCents === null || priceCents <= 0 || !Number.isSafeInteger(stock) || stock < 0) {
+        showToast('Enter a valid name, SKU, category, unit, price, and whole-number stock.', 'error');
+        return;
+      }
+      if (stock > 0 && purchaseCostCents === null) {
+        showToast('Enter the total cost paid for the opening stock.', 'error');
+        purchaseCostInput.focus();
+        return;
+      }
+      if (stock === 0 && purchaseCostInput.value.trim()) {
+        showToast('Enter opening stock or clear the purchase cost.', 'error');
+        document.getElementById('new-item-stock').focus();
+        return;
+      }
+      if (inventoryItems.some(item => item.sku.toLowerCase() === sku.toLowerCase())) {
+        showToast('That SKU already exists. Use a unique SKU.', 'error');
+        document.getElementById('new-item-sku').focus();
+        return;
+      }
+      const product = {
+        sku,
+        name,
+        category,
+        unit,
+        price: priceCents / 100,
+        stock,
+        unitCostCents: stock > 0 ? Math.round(purchaseCostCents / stock) : null
+      };
+      inventoryItems.push(product);
+      sampleProducts.push({ ...product, section: categoryLabel(category) });
+      createSampleProductTile({ ...product, section: categoryLabel(category) });
+      selectedInventoryCategory = 'all';
+      inventoryPage = Math.ceil(inventoryItems.length / inventoryPageSize);
+      dashboardCategory = 'all';
+      dashboardSearch.value = '';
+      dashboardPage = Math.ceil(inventoryItems.length / dashboardPageSize);
+      inventoryForm.reset();
+      inventoryDialog.close();
+      renderCategoryFilters();
+      renderDashboardCategoryFilters();
+      renderInventory();
+      showToast('Item added to inventory and POS.', 'success');
+    });
+
+    document.getElementById('inventory-export').addEventListener('click', () => {
+      const columns = ['SKU', 'Item', 'Category', 'Unit', 'Selling Price', 'Unit Cost', 'Gross Margin / Unit', 'Stock', 'Retail Stock Value'];
+      const escapeCsv = value => {
+        const text = String(value);
+        const safeText = /^[\t\r\n ]*[=+\-@]/.test(text) ? `'${text}` : text;
+        return `"${safeText.replaceAll('"', '""')}"`;
+      };
+      const rows = inventoryItems.map(item => [
+        item.sku, item.name, categoryLabel(item.category), item.unit,
+        item.price.toFixed(2),
+        Number.isSafeInteger(item.unitCostCents) ? (item.unitCostCents / 100).toFixed(2) : '',
+        Number.isSafeInteger(item.unitCostCents) ? ((Math.round(item.price * 100) - item.unitCostCents) / 100).toFixed(2) : '',
+        item.stock, (item.price * item.stock).toFixed(2)
+      ]);
+      const csv = [columns, ...rows].map(row => row.map(escapeCsv).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'kc-banabana-inventory.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    renderCategoryFilters();
+    renderDashboardCategoryFilters();
+    renderInventory();
+    if (window.location.hash === '#dashboard-view') showWorkspaceView('dashboard');
+    else if (window.location.hash === '#inventory-view') showWorkspaceView('inventory');
+    else if (window.location.hash === '#balance-sheet-view') showWorkspaceView('balance');
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-auth.js"></script>
+<script src="auth.js"></script>
+</main></div></body></html>
